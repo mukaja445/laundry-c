@@ -29,43 +29,49 @@ int kurangiStokDeterjen(float *stok, float kebutuhan);
 void kelolaDeterjen(float *stok);
 
 int main(void) {
-    Transaksi data[3] = {
-        {"L001", "Budi", "08123456789", "Cuci Kering", 3.0f, 15000},
-        {"L002", "Siti", "08987654321", "Cuci Setrika", 6.0f, 37800},
-        {"L003", "Andi", "08555666777", "Express", 2.0f, 20000}
-    };
-    int n = 3;
+    Transaksi data[MAX];
+    int jumlahData = 0;
     float stokDeterjen = 0.0f;
     int pilihan = 0;
+    int statusScan;
     int ch;
 
+    muatDataDariFile(data, &jumlahData);
     muatStokDeterjen(&stokDeterjen);
 
     do {
-        printf("\n=================================\n");
-        printf("        APLIKASI LAUNDRY\n");
-        printf("=================================\n");
-        printf("1. Cetak Rekapitulasi\n");
-        printf("2. Manajemen Deterjen\n");
-        printf("3. Keluar\n");
-        printf("---------------------------------\n");
-        printf("Pilih menu [1-3]: ");
+        clearScreen();
+        tampilkanMenuUtama();
+        printf("Pilih menu [1-4]: ");
+        statusScan = scanf("%d", &pilihan);
 
-        if (scanf("%d", &pilihan) != 1) {
-            pilihan = 0;
-        }
-        while ((ch = getchar()) != '\n' && ch != EOF);
-
-        if (pilihan == 1) {
-            cetakRekapitulasi(data, n, stokDeterjen);
-        } else if (pilihan == 2) {
-            kelolaDeterjen(&stokDeterjen);
-        } else if (pilihan == 3) {
-            printf("Terima kasih telah menggunakan Aplikasi Laundry.\n");
+        if (statusScan == EOF) {
+            pilihan = 4;
+            printf("Input berakhir. Keluar program.\n");
         } else {
-            printf("Error: Pilihan tidak valid! Masukkan angka 1, 2, atau 3.\n");
+            if (statusScan != 1) {
+                pilihan = 0;
+            }
+            while ((ch = getchar()) != '\n' && ch != EOF);
+
+            if (pilihan == 1) {
+                clearScreen();
+                inputTransaksi(data, &jumlahData, &stokDeterjen);
+                jedaLayar();
+            } else if (pilihan == 2) {
+                kelolaMenuCetak(data, jumlahData);
+            } else if (pilihan == 3) {
+                clearScreen();
+                kelolaDeterjen(&stokDeterjen);
+                jedaLayar();
+            } else if (pilihan == 4) {
+                printf("Terima kasih telah menggunakan Aplikasi Laundry.\n");
+            } else {
+                printf("Error: Pilihan tidak valid! Masukkan angka 1, 2, 3, atau 4.\n");
+                jedaLayar();
+            }
         }
-    } while (pilihan != 3);
+    } while (pilihan != 4);
 
     return 0;
 }
