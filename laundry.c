@@ -1,5 +1,5 @@
 #include <stdio.h>
-#include <string.h>
+#include <string.h>ougasbcjbajbc
 
 #define BATAS_BERAT_DISKON 5.0f
 
