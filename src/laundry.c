@@ -25,8 +25,8 @@ typedef struct {
 } Transaksi;
 
 /* =========================================================================
- * PROTOTIPE MODUL BAGIAN 1 - PIC 1: Fajri Judika Aditya (261524011)
- * ========================================================================= */
+- PROTOTIPE MODUL BAGIAN 1 - PIC 1: Fajri Judika Aditya (261524011)
+- ========================================================================= */
 #define BATAS_BERAT_MAKS 1000.0f
 
 /* --- Helper Internal PIC 1 (static) --- */
@@ -44,255 +44,256 @@ static void cetakStrukTransaksi(const Transaksi *t, int tarif,
                                 int suksesSimpan);
 
 /* ========================================================================
- * MODUL       : muatDataDariFile()
- * PIC         : Fajri Judika Aditya (261524011)
- * DESKRIPSI   : Membaca seluruh data transaksi dari data_laundry.txt ke array.
- *               Mendukung format 7 kolom, backward compatibility 6 kolom,
- *               serta kolom kosong (||). Membuat file otomatis jika belum ada.
- * I.S.        : data[] belum terisi, *n sembarang.
- * F.S.        : data[0..*n-1] terisi transaksi valid dari file, *n berisi
- *               jumlah transaksi yang berhasil dimuat.
- * ======================================================================== */
+- MODUL       : muatDataDariFile()
+- PIC         : Fajri Judika Aditya (261524011)
+- DESKRIPSI   : Membaca seluruh data transaksi dari data_laundry.txt ke array.
+-               Mendukung format 7 kolom, backward compatibility 6 kolom,
+-               serta kolom kosong (||). Membuat file otomatis jika belum ada.
+- I.S.        : data[] belum terisi, *n sembarang.
+- F.S.        : data[0..*n-1] terisi transaksi valid dari file, *n berisi
+-               jumlah transaksi yang berhasil dimuat.
+- ======================================================================== */
 void muatDataDariFile(Transaksi data[], int *n);
 
 /* ========================================================================
- * MODUL       : simpanDataKeFile()
- * PIC         : Fajri Judika Aditya (261524011)
- * DESKRIPSI   : Menyimpan seluruh data transaksi dari array ke data_laundry.txt.
- * I.S.        : data[0..n-1] terdefinisi, *berhasil sembarang.
- * F.S.        : File data_laundry.txt tertulis ulang; *berhasil = 1 jika
- *               berhasil atau 0 jika gagal membuka file.
- * ======================================================================== */
+- MODUL       : simpanDataKeFile()
+- PIC         : Fajri Judika Aditya (261524011)
+- DESKRIPSI   : Menyimpan seluruh data transaksi dari array ke data_laundry.txt.
+- I.S.        : data[0..n-1] terdefinisi, *berhasil sembarang.
+- F.S.        : File data_laundry.txt tertulis ulang; *berhasil = 1 jika
+-               berhasil atau 0 jika gagal membuka file.
+- ======================================================================== */
 void simpanDataKeFile(Transaksi data[], int n, int *berhasil);
 
 /* ========================================================================
- * MODUL       : generateID()
- * PIC         : Fajri Judika Aditya (261524011)
- * DESKRIPSI   : Membentuk string ID transaksi baru berformat L001, L002, dst.
- * I.S.        : n >= 0 terdefinisi, idBaru[] sembarang.
- * F.S.        : idBaru[] berisi string "L%03d" berdasarkan n + 1.
- * ======================================================================== */
+- MODUL       : generateID()
+- PIC         : Fajri Judika Aditya (261524011)
+- DESKRIPSI   : Membentuk string ID transaksi baru berformat L001, L002, dst.
+- I.S.        : n >= 0 terdefinisi, idBaru[] sembarang.
+- F.S.        : idBaru[] berisi string "L%03d" berdasarkan n + 1.
+- ======================================================================== */
 void generateID(int n, char idBaru[]);
 
 /* ========================================================================
- * MODUL       : ambilTarif()
- * PIC         : Fajri Judika Aditya (261524011)
- * DESKRIPSI   : Mengembalikan tarif per kg berdasarkan kode layanan.
- * INPUT       : kodeLayanan (1=Cuci Kering, 2=Cuci Setrika, 3=Express).
- * OUTPUT      : Tarif per kg (int), atau 0 jika kode tidak valid.
- * ======================================================================== */
+- MODUL       : ambilTarif()
+- PIC         : Fajri Judika Aditya (261524011)
+- DESKRIPSI   : Mengembalikan tarif per kg berdasarkan kode layanan.
+- INPUT       : kodeLayanan (1=Cuci Kering, 2=Cuci Setrika, 3=Express).
+- OUTPUT      : Tarif per kg (int), atau 0 jika kode tidak valid.
+- ======================================================================== */
 int ambilTarif(int kodeLayanan);
 
 /* ========================================================================
- * MODUL       : hitungBiayaAkhir()
- * PIC         : Fajri Judika Aditya (261524011)
- * DESKRIPSI   : Menghitung total biaya laundry termasuk diskon 10% jika
- *               berat > 5 kg dengan pembulatan ke bilangan bulat terdekat.
- * INPUT       : berat (float > 0), tarif (int > 0).
- * OUTPUT      : Total biaya akhir (int), atau 0 jika input tidak valid.
- * ======================================================================== */
+- MODUL       : hitungBiayaAkhir()
+- PIC         : Fajri Judika Aditya (261524011)
+- DESKRIPSI   : Menghitung total biaya laundry termasuk diskon 10% jika
+-               berat > 5 kg dengan pembulatan ke bilangan bulat terdekat.
+- INPUT       : berat (float > 0), tarif (int > 0).
+- OUTPUT      : Total biaya akhir (int), atau 0 jika input tidak valid.
+- ======================================================================== */
 int hitungBiayaAkhir(float berat, int tarif);
 
 /* ========================================================================
- * MODUL       : inputTransaksi()
- * PIC         : Fajri Judika Aditya (261524011)
- * DESKRIPSI   : Prosedur koordinator pencatatan transaksi baru, validasi
- *               input, pemotongan stok deterjen, penyimpanan file, rollback
- *               bila gagal simpan, dan cetak struk transaksi.
- * I.S.        : data[0..*n-1], *n, dan *stokDeterjen terdefinisi.
- * F.S.        : Jika valid dan simpan berhasil, transaksi baru ditambahkan
- *               ke data[], *n bertambah 1, *stokDeterjen berkurang, dan
- *               kedua file diperbarui. Jika gagal/batal, state tetap konsisten.
- * ======================================================================== */
+- MODUL       : inputTransaksi()
+- PIC         : Fajri Judika Aditya (261524011)
+- DESKRIPSI   : Prosedur koordinator pencatatan transaksi baru, validasi
+-               input, pemotongan stok deterjen, penyimpanan file, rollback
+-               bila gagal simpan, dan cetak struk transaksi.
+- I.S.        : data[0..*n-1], *n, dan *stokDeterjen terdefinisi.
+- F.S.        : Jika valid dan simpan berhasil, transaksi baru ditambahkan
+-               ke data[], *n bertambah 1, *stokDeterjen berkurang, dan
+-               kedua file diperbarui. Jika gagal/batal, state tetap konsisten.
+- ======================================================================== */
 void inputTransaksi(Transaksi data[], int *n, float *stokDeterjen);
 
 /* ========================================================================
- * MODUL       : normalisasiInputID()
- * PIC         : Fajri Judika Aditya (261524011)
- * DESKRIPSI   : Menormalisasi input nomor/ID (misal "5" atau "l005") menjadi
- *               format standar "L005".
- * I.S.        : input[] terdefinisi, idHasil[] sembarang.
- * F.S.        : idHasil[] berisi "L%03d" jika valid, atau "" jika tidak valid.
- * ======================================================================== */
+- MODUL       : normalisasiInputID()
+- PIC         : Fajri Judika Aditya (261524011)
+- DESKRIPSI   : Menormalisasi input nomor/ID (misal "5" atau "l005") menjadi
+-               format standar "L005".
+- I.S.        : input[] terdefinisi, idHasil[] sembarang.
+- F.S.        : idHasil[] berisi "L%03d" jika valid, atau "" jika tidak valid.
+- ======================================================================== */
 void normalisasiInputID(char input[], char idHasil[]);
 
 /* ========================================================================
- * MODUL       : cariIndeksByID()
- * PIC         : Fajri Judika Aditya (261524011)
- * DESKRIPSI   : Mencari indeks transaksi pada array berdasarkan ID target.
- * INPUT       : data[], n (jumlah data), idTarget[] (string ID).
- * OUTPUT      : Indeks (0..n-1) jika ditemukan, atau -1 jika tidak ditemukan.
- * ======================================================================== */
+- MODUL       : cariIndeksByID()
+- PIC         : Fajri Judika Aditya (261524011)
+- DESKRIPSI   : Mencari indeks transaksi pada array berdasarkan ID target.
+- INPUT       : data[], n (jumlah data), idTarget[] (string ID).
+- OUTPUT      : Indeks (0..n-1) jika ditemukan, atau -1 jika tidak ditemukan.
+- ======================================================================== */
 int cariIndeksByID(Transaksi data[], int n, char idTarget[]);
 
 /* ========================================================================
- * MODUL       : tandaiCucianSelesai()
- * PIC         : Fajri Judika Aditya (261524011)
- * DESKRIPSI   : Mengubah status satu transaksi menjadi "Selesai".
- * I.S.        : (*t).status terdefinisi.
- * F.S.        : (*t).status bernilai STATUS_SELESAI ("Selesai").
- * ======================================================================== */
+- MODUL       : tandaiCucianSelesai()
+- PIC         : Fajri Judika Aditya (261524011)
+- DESKRIPSI   : Mengubah status satu transaksi menjadi "Selesai".
+- I.S.        : (*t).status terdefinisi.
+- F.S.        : (*t).status bernilai STATUS_SELESAI ("Selesai").
+- ======================================================================== */
 void tandaiCucianSelesai(Transaksi *t);
 
 /* ========================================================================
- * MODUL       : cetakTransaksiByStatus()
- * PIC         : Fajri Judika Aditya (261524011)
- * DESKRIPSI   : Menampilkan daftar transaksi yang cocok dengan statusTarget.
- * I.S.        : data[0..n-1] dan statusTarget[] terdefinisi.
- * F.S.        : Tabel transaksi berstatus statusTarget ditampilkan ke stdout.
- * ======================================================================== */
+- MODUL       : cetakTransaksiByStatus()
+- PIC         : Fajri Judika Aditya (261524011)
+- DESKRIPSI   : Menampilkan daftar transaksi yang cocok dengan statusTarget.
+- I.S.        : data[0..n-1] dan statusTarget[] terdefinisi.
+- F.S.        : Tabel transaksi berstatus statusTarget ditampilkan ke stdout.
+- ======================================================================== */
 void cetakTransaksiByStatus(Transaksi data[], int n, char statusTarget[]);
 
 /* ========================================================================
- * MODUL       : kelolaCeklisSelesai()
- * PIC         : Fajri Judika Aditya (261524011)
- * DESKRIPSI   : Mengelola alur penandaan cucian yang sudah selesai via ID
- *               dan menyimpannya ke data_laundry.txt.
- * I.S.        : data[0..*n-1] dan *n terdefinisi.
- * F.S.        : Transaksi terpilih berstatus "Selesai" di memori dan file,
- *               atau batal bila pengguna mengetik 0 / mencapai EOF.
- * ======================================================================== */
+- MODUL       : kelolaCeklisSelesai()
+- PIC         : Fajri Judika Aditya (261524011)
+- DESKRIPSI   : Mengelola alur penandaan cucian yang sudah selesai via ID
+-               dan menyimpannya ke data_laundry.txt.
+- I.S.        : data[0..*n-1] dan *n terdefinisi.
+- F.S.        : Transaksi terpilih berstatus "Selesai" di memori dan file,
+-               atau batal bila pengguna mengetik 0 / mencapai EOF.
+- ======================================================================== */
 void kelolaCeklisSelesai(Transaksi data[], int *n);
 void tampilkanHeaderTabel(char judul[]);
 
-//modul pic 2
+// Modul PIC 2 - Muhamad Azka Fathul Azis (261524018)
 /*
- * MODUL     : hitungTotalBerat()
- * PIC       : Muhammad Azka Fathul Azis (261524018)
- * DESKRIPSI : Menjumlahkan berat cucian dari seluruh transaksi.
- * INPUT     : data[] (array Transaksi), n (integer, jumlah transaksi).
- * OUTPUT    : total berat seluruh cucian dalam kg (float; 0.0 jika n = 0).
+- MODUL     : hitungTotalBerat()
+- PIC       : Muhamad Azka Fathul Azis (261524018)
+- DESKRIPSI : Menjumlahkan berat cucian dari seluruh transaksi.
+- INPUT     : data[] (array Transaksi), n (integer, jumlah transaksi).
+- OUTPUT    : total berat seluruh cucian dalam kg (float; 0.0 jika n = 0).
  */
 float hitungTotalBerat(Transaksi data[], int n);
 
 /*
- * MODUL     : hitungTransaksiDiskon()
- * PIC       : Muhammad Azka Fathul Azis (261524018)
- * DESKRIPSI : Menghitung jumlah transaksi dengan berat di atas batas diskon (> 5.0 kg).
- * INPUT     : data[] (array Transaksi), n (integer, jumlah transaksi).
- * OUTPUT    : jumlah transaksi yang mendapat diskon (integer; 0 jika n = 0).
+- MODUL     : hitungTransaksiDiskon()
+- PIC       : Muhamad Azka Fathul Azis (261524018)
+- DESKRIPSI : Menghitung jumlah transaksi dengan berat di atas batas diskon (> 5.0 kg).
+- INPUT     : data[] (array Transaksi), n (integer, jumlah transaksi).
+- OUTPUT    : jumlah transaksi yang mendapat diskon (integer; 0 jika n = 0).
  */
 int hitungTransaksiDiskon(Transaksi data[], int n);
 
 /*
- * MODUL     : hitungTotalPendapatan()
- * PIC       : Muhammad Azka Fathul Azis (261524018)
- * DESKRIPSI : Menjumlahkan total biaya dari seluruh transaksi yang tersimpan.
- * INPUT     : data[] (array Transaksi), n (integer, jumlah transaksi).
- * OUTPUT    : total pendapatan seluruh transaksi dalam rupiah (integer; 0 jika n = 0).
+- MODUL     : hitungTotalPendapatan()
+- PIC       : Muhamad Azka Fathul Azis (261524018)
+- DESKRIPSI : Menjumlahkan total biaya dari seluruh transaksi yang tersimpan.
+- INPUT     : data[] (array Transaksi), n (integer, jumlah transaksi).
+- OUTPUT    : total pendapatan seluruh transaksi dalam rupiah (integer; 0 jika n = 0).
  */
 int hitungTotalPendapatan(Transaksi data[], int n);
 
 /*
- * MODUL     : cetakRekapitulasi()
- * PIC       : Muhammad Azka Fathul Azis (261524018)
- * DESKRIPSI : Menampilkan ringkasan transaksi (jumlah, total berat, transaksi diskon, pendapatan).
- * I.S.      : data[] berisi n transaksi yang siap direkap.
- * F.S.      : Ringkasan 4 metrik rekapitulasi tercetak ke layar tanpa mengubah data.
+- MODUL     : cetakRekapitulasi()
+- PIC       : Muhamad Azka Fathul Azis (261524018)
+- DESKRIPSI : Menampilkan ringkasan transaksi (jumlah, total berat, transaksi diskon, pendapatan).
+- I.S.      : data[] berisi n transaksi yang siap direkap.
+- F.S.      : Ringkasan 4 metrik rekapitulasi tercetak ke layar tanpa mengubah data.
  */
 void cetakRekapitulasi(Transaksi data[], int n);
 
 /*
- * MODUL     : muatStokDeterjen()
- * PIC       : Muhammad Azka Fathul Azis (261524018)
- * DESKRIPSI : Membaca sisa stok deterjen dari file stok_deterjen.txt saat program dimulai.
- * I.S.      : Nilai *stok belum dimuat dari file.
- * F.S.      : *stok berisi nilai valid dari file; jika file belum ada atau isinya tidak valid,
- *             *stok diset 0.00 dan file dibuat jika belum ada.
+- MODUL     : muatStokDeterjen()
+- PIC       : Muhamad Azka Fathul Azis (261524018)
+- DESKRIPSI : Membaca sisa stok deterjen dari file stok_deterjen.txt saat program dimulai.
+- I.S.      : Nilai *stok belum dimuat dari file.
+- F.S.      : *stok berisi nilai valid dari file; jika file belum ada atau isinya tidak valid,
+-             *stok diset 0.00 dan file dibuat jika belum ada.
  */
 void muatStokDeterjen(float *stok);
 
 /*
- * MODUL     : simpanStokDeterjen()
- * PIC       : Muhammad Azka Fathul Azis (261524018)
- * DESKRIPSI : Menyimpan sisa stok deterjen saat ini ke file stok_deterjen.txt.
- * I.S.      : nilai stok sudah diketahui; status *berhasil belum ditentukan.
- * F.S.      : Jika file berhasil dibuka, stok tertulis ke file dan *berhasil = 1;
- *             jika gagal membuka file, *berhasil = 0.
+- MODUL     : simpanStokDeterjen()
+- PIC       : Muhamad Azka Fathul Azis (261524018)
+- DESKRIPSI : Menyimpan sisa stok deterjen saat ini ke file stok_deterjen.txt.
+- I.S.      : Nilai stok sudah diketahui; status *berhasil belum ditentukan.
+- F.S.      : Jika file berhasil dibuka, stok tertulis ke file dan *berhasil = 1;
+-             jika gagal membuka file, *berhasil = 0.
  */
 void simpanStokDeterjen(float stok, int *berhasil);
 
 /*
- * MODUL     : hitungKebutuhanDeterjen()
- * PIC       : Muhammad Azka Fathul Azis (261524018)
- * DESKRIPSI : Menghitung kebutuhan deterjen berdasarkan berat cucian (20.0 gram/kg).
- * INPUT     : berat (float, berat cucian dalam kg).
- * OUTPUT    : jumlah kebutuhan deterjen dalam gram (float).
+- MODUL     : hitungKebutuhanDeterjen()
+- PIC       : Muhamad Azka Fathul Azis (261524018)
+- DESKRIPSI : Menghitung kebutuhan deterjen berdasarkan berat cucian (20.0 gram/kg).
+- INPUT     : berat (float, berat cucian dalam kg).
+- OUTPUT    : jumlah kebutuhan deterjen dalam gram (float).
  */
 float hitungKebutuhanDeterjen(float berat);
 
 /*
- * MODUL     : tambahStokDeterjen()
- * PIC       : Muhammad Azka Fathul Azis (261524018)
- * DESKRIPSI : Menambahkan stok deterjen jika jumlah yang dimasukkan lebih dari 0.
- * INPUT     : stok (pointer float, stok saat ini), jumlah (float, jumlah tambahan).
- * OUTPUT    : 1 jika valid dan *stok bertambah sebesar jumlah;
- *             0 jika jumlah <= 0 dan *stok tidak berubah.
+- MODUL     : tambahStokDeterjen()
+- PIC       : Muhamad Azka Fathul Azis (261524018)
+- DESKRIPSI : Menambahkan stok deterjen jika jumlah yang dimasukkan lebih dari 0.
+- I.S.      : *stok berisi stok saat ini; jumlah adalah nilai tambahan; *berhasil belum terdefinisi.
+- F.S.      : Jika jumlah > 0, *stok bertambah sebesar jumlah dan *berhasil = 1;
+-             jika jumlah <= 0, *stok tidak berubah dan *berhasil = 0.
  */
-int tambahStokDeterjen(float *stok, float jumlah);
+void tambahStokDeterjen(float *stok, float jumlah, int *berhasil);
 
 /*
- * MODUL     : kurangiStokDeterjen()
- * PIC       : Muhammad Azka Fathul Azis (261524018)
- * DESKRIPSI : Mengurangi stok deterjen jika stok mencukupi untuk kebutuhan cucian.
- * INPUT     : stok (pointer float, stok saat ini), kebutuhan (float, gram yang dibutuhkan).
- * OUTPUT    : 1 jika *stok >= kebutuhan dan *stok berkurang sebesar kebutuhan;
- *             0 jika *stok < kebutuhan dan *stok tidak berubah.
+- MODUL     : kurangiStokDeterjen()
+- PIC       : Muhamad Azka Fathul Azis (261524018)
+- DESKRIPSI : Mengurangi stok deterjen jika stok mencukupi untuk kebutuhan cucian.
+- I.S.      : *stok berisi stok saat ini; kebutuhan adalah gram yang dibutuhkan; *berhasil belum terdefinisi.
+- F.S.      : Jika *stok >= kebutuhan, *stok berkurang sebesar kebutuhan dan *berhasil = 1;
+-             jika *stok < kebutuhan, *stok tidak berubah dan *berhasil = 0.
  */
-int kurangiStokDeterjen(float *stok, float kebutuhan);
+void kurangiStokDeterjen(float *stok, float kebutuhan, int *berhasil);
 
 /*
- * MODUL     : bersihkanBufferInput()
- * PIC       : Muhammad Azka Fathul Azis (261524018)
- * DESKRIPSI : Membersihkan sisa karakter di buffer stdin sampai newline atau EOF.
- * I.S.      : Mungkin terdapat sisa karakter di stdin setelah pembacaan scanf.
- * F.S.      : Buffer stdin bersih sehingga pembacaan input berikutnya tidak terganggu.
+- MODUL     : bersihkanBufferInput()
+- PIC       : Muhamad Azka Fathul Azis (261524018)
+- DESKRIPSI : Membersihkan sisa karakter di buffer stdin sampai newline atau EOF.
+- I.S.      : Mungkin terdapat sisa karakter di stdin setelah pembacaan scanf.
+- F.S.      : Buffer stdin bersih sehingga pembacaan input berikutnya tidak terganggu.
  */
 void bersihkanBufferInput(void);
 
 /*
- * MODUL     : tampilkanMenuDeterjen()
- * PIC       : Muhammad Azka Fathul Azis (261524018)
- * DESKRIPSI : Menampilkan sisa stok deterjen saat ini beserta pilihan submenu manajemen deterjen.
- * I.S.      : Menu manajemen deterjen belum tampil di layar.
- * F.S.      : Sisa stok dan 2 opsi submenu (Tambah Stok, Kembali) tercetak ke layar.
+- MODUL     : tampilkanMenuDeterjen()
+- PIC       : Muhamad Azka Fathul Azis (261524018)
+- DESKRIPSI : Menampilkan sisa stok deterjen saat ini, takaran pemakaian, dan opsi submenu.
+- I.S.      : Menu manajemen deterjen belum tampil di layar.
+- F.S.      : Sisa stok, takaran pemakaian, dan 2 opsi submenu tercetak ke layar.
  */
 void tampilkanMenuDeterjen(float stok);
 
 /*
- * MODUL     : bacaPilihanMenuDeterjen()
- * PIC       : Muhammad Azka Fathul Azis (261524018)
- * DESKRIPSI : Membaca pilihan submenu manajemen deterjen dari pengguna dan membersihkan buffer.
- * INPUT     : input angka dari stdin.
- * OUTPUT    : nilai pilihan pengguna (integer), atau 0 jika input tidak valid, atau 2 jika EOF.
+- MODUL     : bacaPilihanMenuDeterjen()
+- PIC       : Muhamad Azka Fathul Azis (261524018)
+- DESKRIPSI : Membaca pilihan submenu manajemen deterjen dari pengguna dan membersihkan buffer.
+- I.S.      : *pilihan belum berisi input terbaru dari pengguna.
+- F.S.      : *pilihan berisi angka pilihan pengguna, atau 0 jika input bukan angka; buffer stdin bersih.
  */
-int bacaPilihanMenuDeterjen(void);
+void bacaPilihanMenuDeterjen(int *pilihan);
 
 /*
- * MODUL     : bacaJumlahTambahStok()
- * PIC       : Muhammad Azka Fathul Azis (261524018)
- * DESKRIPSI : Membaca jumlah gram deterjen yang ingin ditambahkan dari pengguna.
- * INPUT     : input angka desimal dari stdin.
- * OUTPUT    : nilai jumlah tambahan dalam gram (float), atau -1.0 jika input bukan angka.
+- MODUL     : bacaJumlahTambahStok()
+- PIC       : Muhamad Azka Fathul Azis (261524018)
+- DESKRIPSI : Membaca jumlah gram deterjen yang ingin ditambahkan dari pengguna.
+- I.S.      : *jumlah belum berisi input terbaru dari pengguna.
+- F.S.      : *jumlah berisi angka desimal gram dari pengguna, atau 0.0 jika input bukan angka; buffer stdin bersih.
  */
-float bacaJumlahTambahStok(void);
+void bacaJumlahTambahStok(float *jumlah);
 
 /*
- * MODUL     : prosesTambahStok()
- * PIC       : Muhammad Azka Fathul Azis (261524018)
- * DESKRIPSI : Menjalankan alur validasi, penambahan stok, penyimpanan file, dan pesan status.
- * I.S.      : *stok berisi nilai stok deterjen saat ini.
- * F.S.      : Jika input > 0, *stok bertambah dan disimpan ke stok_deterjen.txt disertai pesan berhasil;
- *             jika tidak valid, *stok tidak berubah dan pesan error tampil.
+- MODUL     : prosesTambahStok()
+- PIC       : Muhamad Azka Fathul Azis (261524018)
+- DESKRIPSI : Meminta input tambah stok berulang sampai valid (> 0), lalu menyimpan ke file.
+- I.S.      : *stok berisi nilai stok deterjen saat ini.
+- F.S.      : Input diulang sampai > 0; setelah valid, *stok bertambah dan disimpan ke
+-             stok_deterjen.txt disertai pesan status berhasil/gagal.
  */
 void prosesTambahStok(float *stok);
 
 /*
- * MODUL     : kelolaDeterjen()
- * PIC       : Muhammad Azka Fathul Azis (261524018)
- * DESKRIPSI : Mengatur perulangan menu manajemen deterjen sampai pengguna memilih kembali.
- * I.S.      : *stok berisi nilai stok deterjen saat ini.
- * F.S.      : Semua perubahan stok dari submenu tersimpan di *stok dan file sebelum kembali ke Menu Utama.
+- MODUL     : kelolaDeterjen()
+- PIC       : Muhamad Azka Fathul Azis (261524018)
+- DESKRIPSI : Mengatur perulangan submenu manajemen deterjen sampai user memilih 2 (Kembali).
+- I.S.      : *stok berisi nilai stok deterjen saat ini.
+- F.S.      : Pilihan tidak valid memicu pesan error dan mengulang menu; perubahan stok
+-             tersimpan di *stok dan file sebelum kembali ke Menu Utama.
  */
 void kelolaDeterjen(float *stok);
 
@@ -355,8 +356,8 @@ int main(void) {
 }
 
 /* =========================================================================
- * IMPLEMENTASI MODUL BAGIAN 1 - PIC 1: Fajri Judika Aditya (261524011)
- * ========================================================================= */
+- IMPLEMENTASI MODUL BAGIAN 1 - PIC 1: Fajri Judika Aditya (261524011)
+- ========================================================================= */
 
 static void bacaBarisInput(char buf[], int ukuran, int *statusEOF) {
     int ch;
@@ -576,15 +577,15 @@ static void cetakStrukTransaksi(const Transaksi *t, int tarif,
 }
 
 /* ========================================================================
- * MODUL       : muatDataDariFile()
- * PIC         : Fajri Judika Aditya (261524011)
- * DESKRIPSI   : Membaca seluruh data transaksi dari data_laundry.txt ke array.
- *               Mendukung format 7 kolom, backward compatibility 6 kolom,
- *               serta kolom kosong (||). Membuat file otomatis jika belum ada.
- * I.S.        : data[] belum terisi, *n sembarang.
- * F.S.        : data[0..*n-1] terisi transaksi valid dari file, *n berisi
- *               jumlah transaksi yang berhasil dimuat.
- * ======================================================================== */
+- MODUL       : muatDataDariFile()
+- PIC         : Fajri Judika Aditya (261524011)
+- DESKRIPSI   : Membaca seluruh data transaksi dari data_laundry.txt ke array.
+-               Mendukung format 7 kolom, backward compatibility 6 kolom,
+-               serta kolom kosong (||). Membuat file otomatis jika belum ada.
+- I.S.        : data[] belum terisi, *n sembarang.
+- F.S.        : data[0..*n-1] terisi transaksi valid dari file, *n berisi
+-               jumlah transaksi yang berhasil dimuat.
+- ======================================================================== */
 void muatDataDariFile(Transaksi data[], int *n) {
     FILE *fp;
     char baris[256];
@@ -647,13 +648,13 @@ void muatDataDariFile(Transaksi data[], int *n) {
 }
 
 /* ========================================================================
- * MODUL       : simpanDataKeFile()
- * PIC         : Fajri Judika Aditya (261524011)
- * DESKRIPSI   : Menyimpan seluruh data transaksi dari array ke data_laundry.txt.
- * I.S.        : data[0..n-1] terdefinisi, *berhasil sembarang.
- * F.S.        : File data_laundry.txt tertulis ulang; *berhasil = 1 jika
- *               berhasil atau 0 jika gagal membuka file.
- * ======================================================================== */
+- MODUL       : simpanDataKeFile()
+- PIC         : Fajri Judika Aditya (261524011)
+- DESKRIPSI   : Menyimpan seluruh data transaksi dari array ke data_laundry.txt.
+- I.S.        : data[0..n-1] terdefinisi, *berhasil sembarang.
+- F.S.        : File data_laundry.txt tertulis ulang; *berhasil = 1 jika
+-               berhasil atau 0 jika gagal membuka file.
+- ======================================================================== */
 void simpanDataKeFile(Transaksi data[], int n, int *berhasil) {
     FILE *fp;
     int i;
@@ -680,23 +681,23 @@ void simpanDataKeFile(Transaksi data[], int n, int *berhasil) {
 }
 
 /* ========================================================================
- * MODUL       : generateID()
- * PIC         : Fajri Judika Aditya (261524011)
- * DESKRIPSI   : Membentuk string ID transaksi baru berformat L001, L002, dst.
- * I.S.        : n >= 0 terdefinisi, idBaru[] sembarang.
- * F.S.        : idBaru[] berisi string "L%03d" berdasarkan n + 1.
- * ======================================================================== */
+- MODUL       : generateID()
+- PIC         : Fajri Judika Aditya (261524011)
+- DESKRIPSI   : Membentuk string ID transaksi baru berformat L001, L002, dst.
+- I.S.        : n >= 0 terdefinisi, idBaru[] sembarang.
+- F.S.        : idBaru[] berisi string "L%03d" berdasarkan n + 1.
+- ======================================================================== */
 void generateID(int n, char idBaru[]) {
     sprintf(idBaru, "L%03d", n + 1);
 }
 
 /* ========================================================================
- * MODUL       : ambilTarif()
- * PIC         : Fajri Judika Aditya (261524011)
- * DESKRIPSI   : Mengembalikan tarif per kg berdasarkan kode layanan.
- * INPUT       : kodeLayanan (1=Cuci Kering, 2=Cuci Setrika, 3=Express).
- * OUTPUT      : Tarif per kg (int), atau 0 jika kode tidak valid.
- * ======================================================================== */
+- MODUL       : ambilTarif()
+- PIC         : Fajri Judika Aditya (261524011)
+- DESKRIPSI   : Mengembalikan tarif per kg berdasarkan kode layanan.
+- INPUT       : kodeLayanan (1=Cuci Kering, 2=Cuci Setrika, 3=Express).
+- OUTPUT      : Tarif per kg (int), atau 0 jika kode tidak valid.
+- ======================================================================== */
 int ambilTarif(int kodeLayanan) {
     if (kodeLayanan == 1) {
         return TARIF_CUCI_KERING;
@@ -710,13 +711,13 @@ int ambilTarif(int kodeLayanan) {
 }
 
 /* ========================================================================
- * MODUL       : hitungBiayaAkhir()
- * PIC         : Fajri Judika Aditya (261524011)
- * DESKRIPSI   : Menghitung total biaya laundry termasuk diskon 10% jika
- *               berat > 5 kg dengan pembulatan ke bilangan bulat terdekat.
- * INPUT       : berat (float > 0), tarif (int > 0).
- * OUTPUT      : Total biaya akhir (int), atau 0 jika input tidak valid.
- * ======================================================================== */
+- MODUL       : hitungBiayaAkhir()
+- PIC         : Fajri Judika Aditya (261524011)
+- DESKRIPSI   : Menghitung total biaya laundry termasuk diskon 10% jika
+-               berat > 5 kg dengan pembulatan ke bilangan bulat terdekat.
+- INPUT       : berat (float > 0), tarif (int > 0).
+- OUTPUT      : Total biaya akhir (int), atau 0 jika input tidak valid.
+- ======================================================================== */
 int hitungBiayaAkhir(float berat, int tarif) {
     double biayaAwal;
     double total;
@@ -736,16 +737,16 @@ int hitungBiayaAkhir(float berat, int tarif) {
 }
 
 /* ========================================================================
- * MODUL       : inputTransaksi()
- * PIC         : Fajri Judika Aditya (261524011)
- * DESKRIPSI   : Prosedur koordinator pencatatan transaksi baru, validasi
- *               input, pemotongan stok deterjen, penyimpanan file, rollback
- *               bila gagal simpan, dan cetak struk transaksi.
- * I.S.        : data[0..*n-1], *n, dan *stokDeterjen terdefinisi.
- * F.S.        : Jika valid dan simpan berhasil, transaksi baru ditambahkan
- *               ke data[], *n bertambah 1, *stokDeterjen berkurang, dan
- *               kedua file diperbarui. Jika gagal/batal, state tetap konsisten.
- * ======================================================================== */
+- MODUL       : inputTransaksi()
+- PIC         : Fajri Judika Aditya (261524011)
+- DESKRIPSI   : Prosedur koordinator pencatatan transaksi baru, validasi
+-               input, pemotongan stok deterjen, penyimpanan file, rollback
+-               bila gagal simpan, dan cetak struk transaksi.
+- I.S.        : data[0..*n-1], *n, dan *stokDeterjen terdefinisi.
+- F.S.        : Jika valid dan simpan berhasil, transaksi baru ditambahkan
+-               ke data[], *n bertambah 1, *stokDeterjen berkurang, dan
+-               kedua file diperbarui. Jika gagal/batal, state tetap konsisten.
+- ======================================================================== */
 void inputTransaksi(Transaksi data[], int *n, float *stokDeterjen) {
     Transaksi baru;
     int kodeLayanan = 0;
@@ -806,7 +807,7 @@ void inputTransaksi(Transaksi data[], int *n, float *stokDeterjen) {
     }
 
     butuhDeterjen = hitungKebutuhanDeterjen(baru.berat);
-    suksesPotong = kurangiStokDeterjen(stokDeterjen, butuhDeterjen);
+    kurangiStokDeterjen(stokDeterjen, butuhDeterjen, &suksesPotong);
     if (!suksesPotong) {
         printf("\nError: Stok deterjen tidak mencukupi!\n");
         printf("Kebutuhan : %.2f gram | Sisa stok : %.2f gram\n",
@@ -846,13 +847,13 @@ void inputTransaksi(Transaksi data[], int *n, float *stokDeterjen) {
 }
 
 /* ========================================================================
- * MODUL       : normalisasiInputID()
- * PIC         : Fajri Judika Aditya (261524011)
- * DESKRIPSI   : Menormalisasi input nomor/ID (misal "5" atau "l005") menjadi
- *               format standar "L005".
- * I.S.        : input[] terdefinisi, idHasil[] sembarang.
- * F.S.        : idHasil[] berisi "L%03d" jika valid, atau "" jika tidak valid.
- * ======================================================================== */
+- MODUL       : normalisasiInputID()
+- PIC         : Fajri Judika Aditya (261524011)
+- DESKRIPSI   : Menormalisasi input nomor/ID (misal "5" atau "l005") menjadi
+-               format standar "L005".
+- I.S.        : input[] terdefinisi, idHasil[] sembarang.
+- F.S.        : idHasil[] berisi "L%03d" jika valid, atau "" jika tidak valid.
+- ======================================================================== */
 void normalisasiInputID(char input[], char idHasil[]) {
     int start = 0;
     int end = (int)strlen(input) - 1;
@@ -897,12 +898,12 @@ void normalisasiInputID(char input[], char idHasil[]) {
 }
 
 /* ========================================================================
- * MODUL       : cariIndeksByID()
- * PIC         : Fajri Judika Aditya (261524011)
- * DESKRIPSI   : Mencari indeks transaksi pada array berdasarkan ID target.
- * INPUT       : data[], n (jumlah data), idTarget[] (string ID).
- * OUTPUT      : Indeks (0..n-1) jika ditemukan, atau -1 jika tidak ditemukan.
- * ======================================================================== */
+- MODUL       : cariIndeksByID()
+- PIC         : Fajri Judika Aditya (261524011)
+- DESKRIPSI   : Mencari indeks transaksi pada array berdasarkan ID target.
+- INPUT       : data[], n (jumlah data), idTarget[] (string ID).
+- OUTPUT      : Indeks (0..n-1) jika ditemukan, atau -1 jika tidak ditemukan.
+- ======================================================================== */
 int cariIndeksByID(Transaksi data[], int n, char idTarget[]) {
     int i;
 
@@ -916,23 +917,23 @@ int cariIndeksByID(Transaksi data[], int n, char idTarget[]) {
 }
 
 /* ========================================================================
- * MODUL       : tandaiCucianSelesai()
- * PIC         : Fajri Judika Aditya (261524011)
- * DESKRIPSI   : Mengubah status satu transaksi menjadi "Selesai".
- * I.S.        : (*t).status terdefinisi.
- * F.S.        : (*t).status bernilai STATUS_SELESAI ("Selesai").
- * ======================================================================== */
+- MODUL       : tandaiCucianSelesai()
+- PIC         : Fajri Judika Aditya (261524011)
+- DESKRIPSI   : Mengubah status satu transaksi menjadi "Selesai".
+- I.S.        : (*t).status terdefinisi.
+- F.S.        : (*t).status bernilai STATUS_SELESAI ("Selesai").
+- ======================================================================== */
 void tandaiCucianSelesai(Transaksi *t) {
     strcpy((*t).status, STATUS_SELESAI);
 }
 
 /* ========================================================================
- * MODUL       : cetakTransaksiByStatus()
- * PIC         : Fajri Judika Aditya (261524011)
- * DESKRIPSI   : Menampilkan daftar transaksi yang cocok dengan statusTarget.
- * I.S.        : data[0..n-1] dan statusTarget[] terdefinisi.
- * F.S.        : Tabel transaksi berstatus statusTarget ditampilkan ke stdout.
- * ======================================================================== */
+- MODUL       : cetakTransaksiByStatus()
+- PIC         : Fajri Judika Aditya (261524011)
+- DESKRIPSI   : Menampilkan daftar transaksi yang cocok dengan statusTarget.
+- I.S.        : data[0..n-1] dan statusTarget[] terdefinisi.
+- F.S.        : Tabel transaksi berstatus statusTarget ditampilkan ke stdout.
+- ======================================================================== */
 void cetakTransaksiByStatus(Transaksi data[], int n, char statusTarget[]) {
     int i;
     int ditemukan = 0;
@@ -963,14 +964,14 @@ void cetakTransaksiByStatus(Transaksi data[], int n, char statusTarget[]) {
 }
 
 /* ========================================================================
- * MODUL       : kelolaCeklisSelesai()
- * PIC         : Fajri Judika Aditya (261524011)
- * DESKRIPSI   : Mengelola alur penandaan cucian yang sudah selesai via ID
- *               dan menyimpannya ke data_laundry.txt.
- * I.S.        : data[0..*n-1] dan *n terdefinisi.
- * F.S.        : Transaksi terpilih berstatus "Selesai" di memori dan file,
- *               atau batal bila pengguna mengetik 0 / mencapai EOF.
- * ======================================================================== */
+- MODUL       : kelolaCeklisSelesai()
+- PIC         : Fajri Judika Aditya (261524011)
+- DESKRIPSI   : Mengelola alur penandaan cucian yang sudah selesai via ID
+-               dan menyimpannya ke data_laundry.txt.
+- I.S.        : data[0..*n-1] dan *n terdefinisi.
+- F.S.        : Transaksi terpilih berstatus "Selesai" di memori dan file,
+-               atau batal bila pengguna mengetik 0 / mencapai EOF.
+- ======================================================================== */
 void kelolaCeklisSelesai(Transaksi data[], int *n) {
     char inputID[20];
     char idTarget[10];
@@ -1052,13 +1053,14 @@ void kelolaCeklisSelesai(Transaksi data[], int *n) {
         }
     } while (!selesai);
 }
-//Pic 2 (muhamad Azka Fathul Azis)
+
+// PIC 2 - Muhamad Azka Fathul Azis (261524018)
 /*
- * MODUL     : hitungTotalBerat()
- * PIC       : Muhammad Azka Fathul Azis (261524018)
- * DESKRIPSI : Menjumlahkan berat cucian dari seluruh transaksi.
- * INPUT     : data[] (array Transaksi), n (integer, jumlah transaksi).
- * OUTPUT    : total berat seluruh cucian dalam kg (float; 0.0 jika n = 0).
+- MODUL     : hitungTotalBerat()
+- PIC       : Muhamad Azka Fathul Azis (261524018)
+- DESKRIPSI : Menjumlahkan berat cucian dari seluruh transaksi.
+- INPUT     : data[] (array Transaksi), n (integer, jumlah transaksi).
+- OUTPUT    : total berat seluruh cucian dalam kg (float; 0.0 jika n = 0).
  */
 float hitungTotalBerat(Transaksi data[], int n) {
     int i;
@@ -1070,11 +1072,11 @@ float hitungTotalBerat(Transaksi data[], int n) {
 }
 
 /*
- * MODUL     : hitungTransaksiDiskon()
- * PIC       : Muhammad Azka Fathul Azis (261524018)
- * DESKRIPSI : Menghitung jumlah transaksi dengan berat di atas batas diskon (> 5.0 kg).
- * INPUT     : data[] (array Transaksi), n (integer, jumlah transaksi).
- * OUTPUT    : jumlah transaksi yang mendapat diskon (integer; 0 jika n = 0).
+- MODUL     : hitungTransaksiDiskon()
+- PIC       : Muhamad Azka Fathul Azis (261524018)
+- DESKRIPSI : Menghitung jumlah transaksi dengan berat di atas batas diskon (> 5.0 kg).
+- INPUT     : data[] (array Transaksi), n (integer, jumlah transaksi).
+- OUTPUT    : jumlah transaksi yang mendapat diskon (integer; 0 jika n = 0).
  */
 int hitungTransaksiDiskon(Transaksi data[], int n) {
     int i;
@@ -1088,11 +1090,11 @@ int hitungTransaksiDiskon(Transaksi data[], int n) {
 }
 
 /*
- * MODUL     : hitungTotalPendapatan()
- * PIC       : Muhammad Azka Fathul Azis (261524018)
- * DESKRIPSI : Menjumlahkan total biaya dari seluruh transaksi yang tersimpan.
- * INPUT     : data[] (array Transaksi), n (integer, jumlah transaksi).
- * OUTPUT    : total pendapatan seluruh transaksi dalam rupiah (integer; 0 jika n = 0).
+- MODUL     : hitungTotalPendapatan()
+- PIC       : Muhamad Azka Fathul Azis (261524018)
+- DESKRIPSI : Menjumlahkan total biaya dari seluruh transaksi yang tersimpan.
+- INPUT     : data[] (array Transaksi), n (integer, jumlah transaksi).
+- OUTPUT    : total pendapatan seluruh transaksi dalam rupiah (integer; 0 jika n = 0).
  */
 int hitungTotalPendapatan(Transaksi data[], int n) {
     int i;
@@ -1104,11 +1106,11 @@ int hitungTotalPendapatan(Transaksi data[], int n) {
 }
 
 /*
- * MODUL     : cetakRekapitulasi()
- * PIC       : Muhammad Azka Fathul Azis (261524018)
- * DESKRIPSI : Menampilkan ringkasan transaksi (jumlah, total berat, transaksi diskon, pendapatan).
- * I.S.      : data[] berisi n transaksi yang siap direkap.
- * F.S.      : Ringkasan 4 metrik rekapitulasi tercetak ke layar tanpa mengubah data.
+- MODUL     : cetakRekapitulasi()
+- PIC       : Muhamad Azka Fathul Azis (261524018)
+- DESKRIPSI : Menampilkan ringkasan transaksi (jumlah, total berat, transaksi diskon, pendapatan).
+- I.S.      : data[] berisi n transaksi yang siap direkap.
+- F.S.      : Ringkasan 4 metrik rekapitulasi tercetak ke layar tanpa mengubah data.
  */
 void cetakRekapitulasi(Transaksi data[], int n) {
     float totalBerat = hitungTotalBerat(data, n);
@@ -1126,12 +1128,12 @@ void cetakRekapitulasi(Transaksi data[], int n) {
 }
 
 /*
- * MODUL     : muatStokDeterjen()
- * PIC       : Muhammad Azka Fathul Azis (261524018)
- * DESKRIPSI : Membaca sisa stok deterjen dari file stok_deterjen.txt saat program dimulai.
- * I.S.      : Nilai *stok belum dimuat dari file.
- * F.S.      : *stok berisi nilai valid dari file; jika file belum ada atau isinya tidak valid,
- *             *stok diset 0.00 dan file dibuat jika belum ada.
+- MODUL     : muatStokDeterjen()
+- PIC       : Muhamad Azka Fathul Azis (261524018)
+- DESKRIPSI : Membaca sisa stok deterjen dari file stok_deterjen.txt saat program dimulai.
+- I.S.      : Nilai *stok belum dimuat dari file.
+- F.S.      : *stok berisi nilai valid dari file; jika file belum ada atau isinya tidak valid,
+-             *stok diset 0.00 dan file dibuat jika belum ada.
  */
 void muatStokDeterjen(float *stok) {
     FILE *fp = fopen(NAMA_FILE_DETERJEN, "r");
@@ -1151,12 +1153,12 @@ void muatStokDeterjen(float *stok) {
 }
 
 /*
- * MODUL     : simpanStokDeterjen()
- * PIC       : Muhammad Azka Fathul Azis (261524018)
- * DESKRIPSI : Menyimpan sisa stok deterjen saat ini ke file stok_deterjen.txt.
- * I.S.      : Nilai stok sudah diketahui; status *berhasil belum ditentukan.
- * F.S.      : Jika file berhasil dibuka, stok tertulis ke file dan *berhasil = 1;
- *             jika gagal membuka file, *berhasil = 0.
+- MODUL     : simpanStokDeterjen()
+- PIC       : Muhamad Azka Fathul Azis (261524018)
+- DESKRIPSI : Menyimpan sisa stok deterjen saat ini ke file stok_deterjen.txt.
+- I.S.      : Nilai stok sudah diketahui; status *berhasil belum ditentukan.
+- F.S.      : Jika file berhasil dibuka, stok tertulis ke file dan *berhasil = 1;
+-             jika gagal membuka file, *berhasil = 0.
  */
 void simpanStokDeterjen(float stok, int *berhasil) {
     FILE *fp = fopen(NAMA_FILE_DETERJEN, "w");
@@ -1170,54 +1172,56 @@ void simpanStokDeterjen(float stok, int *berhasil) {
 }
 
 /*
- * MODUL     : hitungKebutuhanDeterjen()
- * PIC       : Muhammad Azka Fathul Azis (261524018)
- * DESKRIPSI : Menghitung kebutuhan deterjen berdasarkan berat cucian (20.0 gram/kg).
- * INPUT     : berat (float, berat cucian dalam kg).
- * OUTPUT    : jumlah kebutuhan deterjen dalam gram (float).
+- MODUL     : hitungKebutuhanDeterjen()
+- PIC       : Muhamad Azka Fathul Azis (261524018)
+- DESKRIPSI : Menghitung kebutuhan deterjen berdasarkan berat cucian (20.0 gram/kg).
+- INPUT     : berat (float, berat cucian dalam kg).
+- OUTPUT    : jumlah kebutuhan deterjen dalam gram (float).
  */
 float hitungKebutuhanDeterjen(float berat) {
     return berat * TAKARAN_DETERJEN_PER_KG;
 }
 
 /*
- * MODUL     : tambahStokDeterjen()
- * PIC       : Muhammad Azka Fathul Azis (261524018)
- * DESKRIPSI : Menambahkan stok deterjen jika jumlah yang dimasukkan lebih dari 0.
- * INPUT     : stok (pointer float, stok saat ini), jumlah (float, jumlah tambahan).
- * OUTPUT    : 1 jika valid dan *stok bertambah sebesar jumlah;
- *             0 jika jumlah <= 0 dan *stok tidak berubah.
+- MODUL     : tambahStokDeterjen()
+- PIC       : Muhamad Azka Fathul Azis (261524018)
+- DESKRIPSI : Menambahkan stok deterjen jika jumlah yang dimasukkan lebih dari 0.
+- I.S.      : *stok berisi stok saat ini; jumlah adalah nilai tambahan; *berhasil belum terdefinisi.
+- F.S.      : Jika jumlah > 0, *stok bertambah sebesar jumlah dan *berhasil = 1;
+-             jika jumlah <= 0, *stok tidak berubah dan *berhasil = 0.
  */
-int tambahStokDeterjen(float *stok, float jumlah) {
+void tambahStokDeterjen(float *stok, float jumlah, int *berhasil) {
     if (jumlah <= 0.0f) {
-        return 0;
+        *berhasil = 0;
+        return;
     }
     *stok += jumlah;
-    return 1;
+    *berhasil = 1;
 }
 
 /*
- * MODUL     : kurangiStokDeterjen()
- * PIC       : Muhammad Azka Fathul Azis (261524018)
- * DESKRIPSI : Mengurangi stok deterjen jika stok mencukupi untuk kebutuhan cucian.
- * INPUT     : stok (pointer float, stok saat ini), kebutuhan (float, gram yang dibutuhkan).
- * OUTPUT    : 1 jika *stok >= kebutuhan dan *stok berkurang sebesar kebutuhan;
- *             0 jika *stok < kebutuhan dan *stok tidak berubah.
+- MODUL     : kurangiStokDeterjen()
+- PIC       : Muhamad Azka Fathul Azis (261524018)
+- DESKRIPSI : Mengurangi stok deterjen jika stok mencukupi untuk kebutuhan cucian.
+- I.S.      : *stok berisi stok saat ini; kebutuhan adalah gram yang dibutuhkan; *berhasil belum terdefinisi.
+- F.S.      : Jika *stok >= kebutuhan, *stok berkurang sebesar kebutuhan dan *berhasil = 1;
+-             jika *stok < kebutuhan, *stok tidak berubah dan *berhasil = 0.
  */
-int kurangiStokDeterjen(float *stok, float kebutuhan) {
+void kurangiStokDeterjen(float *stok, float kebutuhan, int *berhasil) {
     if (*stok < kebutuhan) {
-        return 0;
+        *berhasil = 0;
+        return;
     }
     *stok -= kebutuhan;
-    return 1;
+    *berhasil = 1;
 }
 
 /*
- * MODUL     : bersihkanBufferInput()
- * PIC       : Muhammad Azka Fathul Azis (261524018)
- * DESKRIPSI : Membersihkan sisa karakter di buffer stdin sampai newline atau EOF.
- * I.S.      : Mungkin terdapat sisa karakter di stdin setelah pembacaan scanf.
- * F.S.      : Buffer stdin bersih sehingga pembacaan input berikutnya tidak terganggu.
+- MODUL     : bersihkanBufferInput()
+- PIC       : Muhamad Azka Fathul Azis (261524018)
+- DESKRIPSI : Membersihkan sisa karakter di buffer stdin sampai newline atau EOF.
+- I.S.      : Mungkin terdapat sisa karakter di stdin setelah pembacaan scanf.
+- F.S.      : Buffer stdin bersih sehingga pembacaan input berikutnya tidak terganggu.
  */
 void bersihkanBufferInput(void) {
     int ch;
@@ -1225,11 +1229,11 @@ void bersihkanBufferInput(void) {
 }
 
 /*
- * MODUL     : tampilkanMenuDeterjen()
- * PIC       : Muhammad Azka Fathul Azis (261524018)
- * DESKRIPSI : Menampilkan sisa stok deterjen saat ini, takaran pemakaian, dan opsi submenu.
- * I.S.      : Menu manajemen deterjen belum tampil di layar.
- * F.S.      : Sisa stok, takaran pemakaian, dan 2 opsi submenu tercetak ke layar.
+- MODUL     : tampilkanMenuDeterjen()
+- PIC       : Muhamad Azka Fathul Azis (261524018)
+- DESKRIPSI : Menampilkan sisa stok deterjen saat ini, takaran pemakaian, dan opsi submenu.
+- I.S.      : Menu manajemen deterjen belum tampil di layar.
+- F.S.      : Sisa stok, takaran pemakaian, dan 2 opsi submenu tercetak ke layar.
  */
 void tampilkanMenuDeterjen(float stok) {
     printf("=================================\n");
@@ -1244,46 +1248,42 @@ void tampilkanMenuDeterjen(float stok) {
 }
 
 /*
- * MODUL     : bacaPilihanMenuDeterjen()
- * PIC       : Muhammad Azka Fathul Azis (261524018)
- * DESKRIPSI : Membaca pilihan submenu manajemen deterjen dari pengguna dan membersihkan buffer.
- * INPUT     : input angka dari stdin.
- * OUTPUT    : nilai pilihan pengguna (integer), atau 0 jika input bukan angka.
+- MODUL     : bacaPilihanMenuDeterjen()
+- PIC       : Muhamad Azka Fathul Azis (261524018)
+- DESKRIPSI : Membaca pilihan submenu manajemen deterjen dari pengguna dan membersihkan buffer.
+- I.S.      : *pilihan belum berisi input terbaru dari pengguna.
+- F.S.      : *pilihan berisi angka pilihan pengguna, atau 0 jika input bukan angka; buffer stdin bersih.
  */
-int bacaPilihanMenuDeterjen(void) {
-    int pilih = 0;
+void bacaPilihanMenuDeterjen(int *pilihan) {
     printf("Pilih menu [1-2]: ");
-    if (scanf("%d", &pilih) != 1) {
-        pilih = 0;
+    if (scanf("%d", pilihan) != 1) {
+        *pilihan = 0;
     }
     bersihkanBufferInput();
-    return pilih;
 }
 
 /*
- * MODUL     : bacaJumlahTambahStok()
- * PIC       : Muhammad Azka Fathul Azis (261524018)
- * DESKRIPSI : Membaca jumlah gram deterjen yang ingin ditambahkan dari pengguna.
- * INPUT     : input angka desimal dari stdin.
- * OUTPUT    : nilai jumlah tambahan dalam gram (float), atau 0.0 jika input bukan angka.
+- MODUL     : bacaJumlahTambahStok()
+- PIC       : Muhamad Azka Fathul Azis (261524018)
+- DESKRIPSI : Membaca jumlah gram deterjen yang ingin ditambahkan dari pengguna.
+- I.S.      : *jumlah belum berisi input terbaru dari pengguna.
+- F.S.      : *jumlah berisi angka desimal gram dari pengguna, atau 0.0 jika input bukan angka; buffer stdin bersih.
  */
-float bacaJumlahTambahStok(void) {
-    float tambah = 0.0f;
+void bacaJumlahTambahStok(float *jumlah) {
     printf("Masukkan jumlah tambah stok (gram): ");
-    if (scanf("%f", &tambah) != 1) {
-        tambah = 0.0f;
+    if (scanf("%f", jumlah) != 1) {
+        *jumlah = 0.0f;
     }
     bersihkanBufferInput();
-    return tambah;
 }
 
 /*
- * MODUL     : prosesTambahStok()
- * PIC       : Muhammad Azka Fathul Azis (261524018)
- * DESKRIPSI : Meminta input tambah stok berulang sampai valid (> 0), lalu menyimpan ke file.
- * I.S.      : *stok berisi nilai stok deterjen saat ini.
- * F.S.      : Input diulang sampai > 0; setelah valid, *stok bertambah dan disimpan ke
- *             stok_deterjen.txt disertai pesan status berhasil/gagal.
+- MODUL     : prosesTambahStok()
+- PIC       : Muhamad Azka Fathul Azis (261524018)
+- DESKRIPSI : Meminta input tambah stok berulang sampai valid (> 0), lalu menyimpan ke file.
+- I.S.      : *stok berisi nilai stok deterjen saat ini.
+- F.S.      : Input diulang sampai > 0; setelah valid, *stok bertambah dan disimpan ke
+-             stok_deterjen.txt disertai pesan status berhasil/gagal.
  */
 void prosesTambahStok(float *stok) {
     float tambah;
@@ -1291,8 +1291,8 @@ void prosesTambahStok(float *stok) {
     int sukses = 0;
 
     do {
-        tambah = bacaJumlahTambahStok();
-        valid = tambahStokDeterjen(stok, tambah);
+        bacaJumlahTambahStok(&tambah);
+        tambahStokDeterjen(stok, tambah, &valid);
         if (!valid) {
             printf("Error: Jumlah tambah stok harus lebih besar dari 0! Coba lagi.\n");
         }
@@ -1307,12 +1307,12 @@ void prosesTambahStok(float *stok) {
 }
 
 /*
- * MODUL     : kelolaDeterjen()
- * PIC       : Muhammad Azka Fathul Azis (261524018)
- * DESKRIPSI : Mengatur perulangan submenu manajemen deterjen sampai user memilih 2 (Kembali).
- * I.S.      : *stok berisi nilai stok deterjen saat ini.
- * F.S.      : Pilihan tidak valid memicu pesan error dan mengulang menu; perubahan stok
- *             tersimpan di *stok dan file sebelum kembali ke Menu Utama.
+- MODUL     : kelolaDeterjen()
+- PIC       : Muhamad Azka Fathul Azis (261524018)
+- DESKRIPSI : Mengatur perulangan submenu manajemen deterjen sampai user memilih 2 (Kembali).
+- I.S.      : *stok berisi nilai stok deterjen saat ini.
+- F.S.      : Pilihan tidak valid memicu pesan error dan mengulang menu; perubahan stok
+-             tersimpan di *stok dan file sebelum kembali ke Menu Utama.
  */
 void kelolaDeterjen(float *stok) {
     int pilih;
@@ -1320,7 +1320,7 @@ void kelolaDeterjen(float *stok) {
     do {
         printf("\n");
         tampilkanMenuDeterjen(*stok);
-        pilih = bacaPilihanMenuDeterjen();
+        bacaPilihanMenuDeterjen(&pilih);
 
         if (pilih == 1) {
             prosesTambahStok(stok);
@@ -1331,143 +1331,143 @@ void kelolaDeterjen(float *stok) {
 }
 
 /* ========================================================================
- * AWAL INTEGRASI MODUL PIC 3 - AQEEL
- * Implementasi PIC 3 ditempatkan di bagian paling bawah sesuai permintaan.
- * ======================================================================== */
+- AWAL INTEGRASI MODUL PIC 3 - AQEEL
+- Implementasi PIC 3 ditempatkan di bagian paling bawah sesuai permintaan.
+- ======================================================================== */
 
 /* =========================================================================
- * PIC 3 - Aqeel Rehansage Muhammad Farhan (261524003)
- * Modul Tampilan, Utilitas & Laporan (Modularized)
- * ========================================================================= */
+- PIC 3 - Aqeel Rehansage Muhammad Farhan (261524003)
+- Modul Tampilan, Utilitas & Laporan (Modularized)
+- ========================================================================= */
 
 /* =========================================================================
- * PROTOTIPE HELPER INTERNAL PIC 3
- * Fungsi-fungsi berikut hanya digunakan di dalam file ini (static).
- * ========================================================================= */
+- PROTOTIPE HELPER INTERNAL PIC 3
+- Fungsi-fungsi berikut hanya digunakan di dalam file ini (static).
+- ========================================================================= */
 
 /* ========================================================================
- * MODUL       : cetakBarisTransaksi()
- * PIC         : Aqeel Rehansage Muhammad Farhan (261524003)
- * DESKRIPSI   : Mencetak satu baris informasi transaksi ke layar.
- * INPUT       : t (pointer ke data Transaksi, hanya dibaca).
- * OUTPUT      : Satu baris transaksi ditampilkan ke stdout.
- * ======================================================================== */
+- MODUL       : cetakBarisTransaksi()
+- PIC         : Aqeel Rehansage Muhammad Farhan (261524003)
+- DESKRIPSI   : Mencetak satu baris informasi transaksi ke layar.
+- INPUT       : t (pointer ke data Transaksi, hanya dibaca).
+- OUTPUT      : Satu baris transaksi ditampilkan ke stdout.
+- ======================================================================== */
 static void cetakBarisTransaksi(const Transaksi *t);
 
 /* ========================================================================
- * MODUL       : namaLayananByKode()
- * PIC         : Aqeel Rehansage Muhammad Farhan (261524003)
- * DESKRIPSI   : Mengonversi kode layanan menjadi nama layanan.
- * INPUT       : kodeLayanan (integer; 1=Cuci Kering, 2=Cuci Setrika,
- *               3=Express).
- * OUTPUT      : Pointer ke string nama layanan; string kosong jika kode
- *               layanan tidak dikenali.
- * ======================================================================== */
+- MODUL       : namaLayananByKode()
+- PIC         : Aqeel Rehansage Muhammad Farhan (261524003)
+- DESKRIPSI   : Mengonversi kode layanan menjadi nama layanan.
+- INPUT       : kodeLayanan (integer; 1=Cuci Kering, 2=Cuci Setrika,
+-               3=Express).
+- OUTPUT      : Pointer ke string nama layanan; string kosong jika kode
+-               layanan tidak dikenali.
+- ======================================================================== */
 static const char *namaLayananByKode(int kodeLayanan);
 
 /* ========================================================================
- * MODUL       : tampilkanSubMenuCetak()
- * PIC         : Aqeel Rehansage Muhammad Farhan (261524003)
- * DESKRIPSI   : Menampilkan pilihan submenu untuk fitur cetak data laundry.
- * INPUT       : Tidak ada.
- * OUTPUT      : Submenu cetak ditampilkan ke stdout.
- * ======================================================================== */
+- MODUL       : tampilkanSubMenuCetak()
+- PIC         : Aqeel Rehansage Muhammad Farhan (261524003)
+- DESKRIPSI   : Menampilkan pilihan submenu untuk fitur cetak data laundry.
+- INPUT       : Tidak ada.
+- OUTPUT      : Submenu cetak ditampilkan ke stdout.
+- ======================================================================== */
 static void tampilkanSubMenuCetak(void);
 
 /* ========================================================================
- * MODUL       : bacaPilihanCetak()
- * PIC         : Aqeel Rehansage Muhammad Farhan (261524003)
- * DESKRIPSI   : Membaca pilihan pengguna pada submenu cetak dan
- *               membersihkan sisa karakter pada stdin.
- * INPUT       : Tidak ada; nilai dibaca dari stdin.
- * OUTPUT      : Nilai pilihan pengguna; 0 jika input bukan integer dan
- *               -1 jika mencapai EOF.
- * ======================================================================== */
+- MODUL       : bacaPilihanCetak()
+- PIC         : Aqeel Rehansage Muhammad Farhan (261524003)
+- DESKRIPSI   : Membaca pilihan pengguna pada submenu cetak dan
+-               membersihkan sisa karakter pada stdin.
+- INPUT       : Tidak ada; nilai dibaca dari stdin.
+- OUTPUT      : Nilai pilihan pengguna; 0 jika input bukan integer dan
+-               -1 jika mencapai EOF.
+- ======================================================================== */
 static int bacaPilihanCetak(void);
 
 /* ========================================================================
- * MODUL       : bacaKodeLayanan()
- * PIC         : Aqeel Rehansage Muhammad Farhan (261524003)
- * DESKRIPSI   : Meminta dan membaca kode layanan sampai pengguna memasukkan
- *               kode yang valid.
- * INPUT       : Tidak ada; nilai dibaca dari stdin.
- * OUTPUT      : Kode layanan 1-3; -1 jika mencapai EOF.
- * ======================================================================== */
+- MODUL       : bacaKodeLayanan()
+- PIC         : Aqeel Rehansage Muhammad Farhan (261524003)
+- DESKRIPSI   : Meminta dan membaca kode layanan sampai pengguna memasukkan
+-               kode yang valid.
+- INPUT       : Tidak ada; nilai dibaca dari stdin.
+- OUTPUT      : Kode layanan 1-3; -1 jika mencapai EOF.
+- ======================================================================== */
 static int bacaKodeLayanan(void);
 
 /* =========================================================================
- * PROTOTIPE FUNGSI PUBLIK PIC 3
- * Fungsi-fungsi berikut dapat dipanggil oleh bagian program lain.
- * ========================================================================= */
+- PROTOTIPE FUNGSI PUBLIK PIC 3
+- Fungsi-fungsi berikut dapat dipanggil oleh bagian program lain.
+- ========================================================================= */
 
 /* ========================================================================
- * MODUL       : clearScreen()
- * PIC         : Aqeel Rehansage Muhammad Farhan (261524003)
- * DESKRIPSI   : Membersihkan tampilan terminal sesuai sistem operasi.
- * INPUT       : Tidak ada.
- * OUTPUT      : Layar terminal dibersihkan.
- * ======================================================================== */
+- MODUL       : clearScreen()
+- PIC         : Aqeel Rehansage Muhammad Farhan (261524003)
+- DESKRIPSI   : Membersihkan tampilan terminal sesuai sistem operasi.
+- INPUT       : Tidak ada.
+- OUTPUT      : Layar terminal dibersihkan.
+- ======================================================================== */
 void clearScreen(void);
 
 /* ========================================================================
- * MODUL       : jedaLayar()
- * PIC         : Aqeel Rehansage Muhammad Farhan (261524003)
- * DESKRIPSI   : Menghentikan sementara alur program sampai pengguna
- *               menekan Enter atau input mencapai EOF.
- * INPUT       : Tidak ada; karakter dibaca dari stdin.
- * OUTPUT      : Program melanjutkan eksekusi setelah Enter atau EOF.
- * ======================================================================== */
+- MODUL       : jedaLayar()
+- PIC         : Aqeel Rehansage Muhammad Farhan (261524003)
+- DESKRIPSI   : Menghentikan sementara alur program sampai pengguna
+-               menekan Enter atau input mencapai EOF.
+- INPUT       : Tidak ada; karakter dibaca dari stdin.
+- OUTPUT      : Program melanjutkan eksekusi setelah Enter atau EOF.
+- ======================================================================== */
 void jedaLayar(void);
 
 /* ========================================================================
- * MODUL       : tampilkanMenuUtama()
- * PIC         : Aqeel Rehansage Muhammad Farhan (261524003)
- * DESKRIPSI   : Menampilkan pilihan menu utama aplikasi laundry.
- * INPUT       : Tidak ada.
- * OUTPUT      : Menu utama ditampilkan ke stdout.
- * ======================================================================== */
+- MODUL       : tampilkanMenuUtama()
+- PIC         : Aqeel Rehansage Muhammad Farhan (261524003)
+- DESKRIPSI   : Menampilkan pilihan menu utama aplikasi laundry.
+- INPUT       : Tidak ada.
+- OUTPUT      : Menu utama ditampilkan ke stdout.
+- ======================================================================== */
 void tampilkanMenuUtama(void);
 
 /* ========================================================================
- * MODUL       : tampilkanHeaderTabel()
- * PIC         : Aqeel Rehansage Muhammad Farhan (261524003)
- * DESKRIPSI   : Menampilkan judul dan header kolom tabel transaksi.
- * INPUT       : judul[] (string judul laporan, hanya dibaca).
- * OUTPUT      : Judul dan header tabel ditampilkan ke stdout.
- * ======================================================================== */
+- MODUL       : tampilkanHeaderTabel()
+- PIC         : Aqeel Rehansage Muhammad Farhan (261524003)
+- DESKRIPSI   : Menampilkan judul dan header kolom tabel transaksi.
+- INPUT       : judul[] (string judul laporan, hanya dibaca).
+- OUTPUT      : Judul dan header tabel ditampilkan ke stdout.
+- ======================================================================== */
 void tampilkanHeaderTabel(char judul[]);
 
 /* ========================================================================
- * MODUL       : cetakSemuaTransaksi()
- * PIC         : Aqeel Rehansage Muhammad Farhan (261524003)
- * DESKRIPSI   : Menampilkan seluruh transaksi yang tersimpan dalam array.
- * INPUT       : data[] (array Transaksi, dibaca); n (jumlah transaksi).
- * OUTPUT      : Seluruh baris transaksi ditampilkan; pesan khusus
- *               ditampilkan jika tidak ada transaksi.
- * ======================================================================== */
+- MODUL       : cetakSemuaTransaksi()
+- PIC         : Aqeel Rehansage Muhammad Farhan (261524003)
+- DESKRIPSI   : Menampilkan seluruh transaksi yang tersimpan dalam array.
+- INPUT       : data[] (array Transaksi, dibaca); n (jumlah transaksi).
+- OUTPUT      : Seluruh baris transaksi ditampilkan; pesan khusus
+-               ditampilkan jika tidak ada transaksi.
+- ======================================================================== */
 void cetakSemuaTransaksi(Transaksi data[], int n);
 
 /* ========================================================================
- * MODUL       : cetakTransaksiPerLayanan()
- * PIC         : Aqeel Rehansage Muhammad Farhan (261524003)
- * DESKRIPSI   : Menampilkan transaksi yang sesuai dengan jenis layanan
- *               berdasarkan kode layanan yang diberikan.
- * INPUT       : data[] (array Transaksi, dibaca); n (jumlah transaksi);
- *               kodeLayanan (1=Cuci Kering, 2=Cuci Setrika, 3=Express).
- * OUTPUT      : Transaksi yang cocok ditampilkan; pesan khusus ditampilkan
- *               jika tidak ditemukan transaksi untuk layanan tersebut.
- * ======================================================================== */
+- MODUL       : cetakTransaksiPerLayanan()
+- PIC         : Aqeel Rehansage Muhammad Farhan (261524003)
+- DESKRIPSI   : Menampilkan transaksi yang sesuai dengan jenis layanan
+-               berdasarkan kode layanan yang diberikan.
+- INPUT       : data[] (array Transaksi, dibaca); n (jumlah transaksi);
+-               kodeLayanan (1=Cuci Kering, 2=Cuci Setrika, 3=Express).
+- OUTPUT      : Transaksi yang cocok ditampilkan; pesan khusus ditampilkan
+-               jika tidak ditemukan transaksi untuk layanan tersebut.
+- ======================================================================== */
 void cetakTransaksiPerLayanan(Transaksi data[], int n, int kodeLayanan);
 
 /* ========================================================================
- * MODUL       : kelolaMenuCetak()
- * PIC         : Aqeel Rehansage Muhammad Farhan (261524003)
- * DESKRIPSI   : Mengatur alur submenu cetak, menerima pilihan pengguna,
- *               dan memanggil fungsi laporan yang sesuai.
- * INPUT       : data[] (array Transaksi, dibaca); n (jumlah transaksi).
- * OUTPUT      : Submenu dijalankan sampai pengguna memilih kembali,
- *               atau proses input mencapai EOF.
- * ======================================================================== */
+- MODUL       : kelolaMenuCetak()
+- PIC         : Aqeel Rehansage Muhammad Farhan (261524003)
+- DESKRIPSI   : Mengatur alur submenu cetak, menerima pilihan pengguna,
+-               dan memanggil fungsi laporan yang sesuai.
+- INPUT       : data[] (array Transaksi, dibaca); n (jumlah transaksi).
+- OUTPUT      : Submenu dijalankan sampai pengguna memilih kembali,
+-               atau proses input mencapai EOF.
+- ======================================================================== */
 void kelolaMenuCetak(Transaksi data[], int n);
 
 /* --- Helper Internal --- */
