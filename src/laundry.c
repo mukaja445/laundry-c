@@ -24,17 +24,134 @@ typedef struct {
     char status[20];
 } Transaksi;
 
-// Modul Bagian 1 (Fajri)
+/* =========================================================================
+ * PROTOTIPE MODUL BAGIAN 1 - PIC 1: Fajri Judika Aditya (261524011)
+ * ========================================================================= */
+#define BATAS_BERAT_MAKS 1000.0f
+
+/* --- Helper Internal PIC 1 (static) --- */
+static void bacaBarisInput(char buf[], int ukuran, int *statusEOF);
+static int ekstrakKolom(const char baris[], int *pos, char hasil[], int ukuran);
+static int validasiNamaPelanggan(const char nama[]);
+static int validasiNoTelepon(const char noTelp[]);
+static int cariNomorIDTerbesar(Transaksi data[], int n);
+static void inputNamaPelanggan(char nama[], int ukuran, int *batalEOF);
+static void inputNoTelepon(char noTelp[], int ukuran, int *batalEOF);
+static void inputKodeLayanan(int *kodeLayanan, int *batalEOF);
+static void inputBeratCucian(float *berat, int *batalEOF);
+static void cetakStrukTransaksi(const Transaksi *t, int tarif,
+                                float butuhDeterjen, float sisaStok,
+                                int suksesSimpan);
+
+/* ========================================================================
+ * MODUL       : muatDataDariFile()
+ * PIC         : Fajri Judika Aditya (261524011)
+ * DESKRIPSI   : Membaca seluruh data transaksi dari data_laundry.txt ke array.
+ *               Mendukung format 7 kolom, backward compatibility 6 kolom,
+ *               serta kolom kosong (||). Membuat file otomatis jika belum ada.
+ * I.S.        : data[] belum terisi, *n sembarang.
+ * F.S.        : data[0..*n-1] terisi transaksi valid dari file, *n berisi
+ *               jumlah transaksi yang berhasil dimuat.
+ * ======================================================================== */
 void muatDataDariFile(Transaksi data[], int *n);
+
+/* ========================================================================
+ * MODUL       : simpanDataKeFile()
+ * PIC         : Fajri Judika Aditya (261524011)
+ * DESKRIPSI   : Menyimpan seluruh data transaksi dari array ke data_laundry.txt.
+ * I.S.        : data[0..n-1] terdefinisi, *berhasil sembarang.
+ * F.S.        : File data_laundry.txt tertulis ulang; *berhasil = 1 jika
+ *               berhasil atau 0 jika gagal membuka file.
+ * ======================================================================== */
 void simpanDataKeFile(Transaksi data[], int n, int *berhasil);
+
+/* ========================================================================
+ * MODUL       : generateID()
+ * PIC         : Fajri Judika Aditya (261524011)
+ * DESKRIPSI   : Membentuk string ID transaksi baru berformat L001, L002, dst.
+ * I.S.        : n >= 0 terdefinisi, idBaru[] sembarang.
+ * F.S.        : idBaru[] berisi string "L%03d" berdasarkan n + 1.
+ * ======================================================================== */
 void generateID(int n, char idBaru[]);
+
+/* ========================================================================
+ * MODUL       : ambilTarif()
+ * PIC         : Fajri Judika Aditya (261524011)
+ * DESKRIPSI   : Mengembalikan tarif per kg berdasarkan kode layanan.
+ * INPUT       : kodeLayanan (1=Cuci Kering, 2=Cuci Setrika, 3=Express).
+ * OUTPUT      : Tarif per kg (int), atau 0 jika kode tidak valid.
+ * ======================================================================== */
 int ambilTarif(int kodeLayanan);
+
+/* ========================================================================
+ * MODUL       : hitungBiayaAkhir()
+ * PIC         : Fajri Judika Aditya (261524011)
+ * DESKRIPSI   : Menghitung total biaya laundry termasuk diskon 10% jika
+ *               berat > 5 kg dengan pembulatan ke bilangan bulat terdekat.
+ * INPUT       : berat (float > 0), tarif (int > 0).
+ * OUTPUT      : Total biaya akhir (int), atau 0 jika input tidak valid.
+ * ======================================================================== */
 int hitungBiayaAkhir(float berat, int tarif);
+
+/* ========================================================================
+ * MODUL       : inputTransaksi()
+ * PIC         : Fajri Judika Aditya (261524011)
+ * DESKRIPSI   : Prosedur koordinator pencatatan transaksi baru, validasi
+ *               input, pemotongan stok deterjen, penyimpanan file, rollback
+ *               bila gagal simpan, dan cetak struk transaksi.
+ * I.S.        : data[0..*n-1], *n, dan *stokDeterjen terdefinisi.
+ * F.S.        : Jika valid dan simpan berhasil, transaksi baru ditambahkan
+ *               ke data[], *n bertambah 1, *stokDeterjen berkurang, dan
+ *               kedua file diperbarui. Jika gagal/batal, state tetap konsisten.
+ * ======================================================================== */
 void inputTransaksi(Transaksi data[], int *n, float *stokDeterjen);
+
+/* ========================================================================
+ * MODUL       : normalisasiInputID()
+ * PIC         : Fajri Judika Aditya (261524011)
+ * DESKRIPSI   : Menormalisasi input nomor/ID (misal "5" atau "l005") menjadi
+ *               format standar "L005".
+ * I.S.        : input[] terdefinisi, idHasil[] sembarang.
+ * F.S.        : idHasil[] berisi "L%03d" jika valid, atau "" jika tidak valid.
+ * ======================================================================== */
 void normalisasiInputID(char input[], char idHasil[]);
+
+/* ========================================================================
+ * MODUL       : cariIndeksByID()
+ * PIC         : Fajri Judika Aditya (261524011)
+ * DESKRIPSI   : Mencari indeks transaksi pada array berdasarkan ID target.
+ * INPUT       : data[], n (jumlah data), idTarget[] (string ID).
+ * OUTPUT      : Indeks (0..n-1) jika ditemukan, atau -1 jika tidak ditemukan.
+ * ======================================================================== */
 int cariIndeksByID(Transaksi data[], int n, char idTarget[]);
+
+/* ========================================================================
+ * MODUL       : tandaiCucianSelesai()
+ * PIC         : Fajri Judika Aditya (261524011)
+ * DESKRIPSI   : Mengubah status satu transaksi menjadi "Selesai".
+ * I.S.        : (*t).status terdefinisi.
+ * F.S.        : (*t).status bernilai STATUS_SELESAI ("Selesai").
+ * ======================================================================== */
 void tandaiCucianSelesai(Transaksi *t);
+
+/* ========================================================================
+ * MODUL       : cetakTransaksiByStatus()
+ * PIC         : Fajri Judika Aditya (261524011)
+ * DESKRIPSI   : Menampilkan daftar transaksi yang cocok dengan statusTarget.
+ * I.S.        : data[0..n-1] dan statusTarget[] terdefinisi.
+ * F.S.        : Tabel transaksi berstatus statusTarget ditampilkan ke stdout.
+ * ======================================================================== */
 void cetakTransaksiByStatus(Transaksi data[], int n, char statusTarget[]);
+
+/* ========================================================================
+ * MODUL       : kelolaCeklisSelesai()
+ * PIC         : Fajri Judika Aditya (261524011)
+ * DESKRIPSI   : Mengelola alur penandaan cucian yang sudah selesai via ID
+ *               dan menyimpannya ke data_laundry.txt.
+ * I.S.        : data[0..*n-1] dan *n terdefinisi.
+ * F.S.        : Transaksi terpilih berstatus "Selesai" di memori dan file,
+ *               atau batal bila pengguna mengetik 0 / mencapai EOF.
+ * ======================================================================== */
 void kelolaCeklisSelesai(Transaksi data[], int *n);
 void tampilkanHeaderTabel(char judul[]);
 
@@ -113,10 +230,247 @@ int main(void) {
     return 0;
 }
 
+/* =========================================================================
+ * IMPLEMENTASI MODUL BAGIAN 1 - PIC 1: Fajri Judika Aditya (261524011)
+ * ========================================================================= */
+
+static void bacaBarisInput(char buf[], int ukuran, int *statusEOF) {
+    int ch;
+    int len;
+
+    *statusEOF = 0;
+    if (fgets(buf, ukuran, stdin) == NULL) {
+        buf[0] = '\0';
+        *statusEOF = 1;
+        return;
+    }
+    if (strchr(buf, '\n') == NULL) {
+        while ((ch = getchar()) != '\n' && ch != EOF) {
+        }
+    }
+    len = (int)strlen(buf);
+    while (len > 0 && (buf[len - 1] == '\n' || buf[len - 1] == '\r')) {
+        buf[len - 1] = '\0';
+        len--;
+    }
+}
+
+static int ekstrakKolom(const char baris[], int *pos, char hasil[], int ukuran) {
+    int idx = 0;
+
+    if (baris[*pos] == '\0' || baris[*pos] == '\n' || baris[*pos] == '\r') {
+        hasil[0] = '\0';
+        return 0;
+    }
+
+    while (baris[*pos] != '\0' && baris[*pos] != '|' &&
+           baris[*pos] != '\n' && baris[*pos] != '\r') {
+        if (idx < ukuran - 1) {
+            hasil[idx] = baris[*pos];
+            idx++;
+        }
+        (*pos)++;
+    }
+    hasil[idx] = '\0';
+
+    if (baris[*pos] == '|') {
+        (*pos)++;
+    }
+    return 1;
+}
+
+static int validasiNamaPelanggan(const char nama[]) {
+    int i;
+    int adaKarakter = 0;
+
+    for (i = 0; nama[i] != '\0'; i++) {
+        if (nama[i] == '|') {
+            return 0;
+        }
+        if (nama[i] != ' ' && nama[i] != '\t') {
+            adaKarakter = 1;
+        }
+    }
+    return adaKarakter;
+}
+
+static int validasiNoTelepon(const char noTelp[]) {
+    int i;
+    int adaDigit = 0;
+
+    for (i = 0; noTelp[i] != '\0'; i++) {
+        char c = noTelp[i];
+        if (c >= '0' && c <= '9') {
+            adaDigit = 1;
+        } else if (c != '+' && c != '-' && c != ' ') {
+            return 0;
+        }
+    }
+    return adaDigit;
+}
+
+static int cariNomorIDTerbesar(Transaksi data[], int n) {
+    int i;
+    int j;
+    int maks = 0;
+
+    for (i = 0; i < n; i++) {
+        int nomor = 0;
+        int valid = 1;
+        int mulai = 0;
+
+        if (data[i].id[0] == 'L' || data[i].id[0] == 'l') {
+            mulai = 1;
+        }
+        if (data[i].id[mulai] == '\0') {
+            valid = 0;
+        }
+        for (j = mulai; valid && data[i].id[j] != '\0'; j++) {
+            if (data[i].id[j] >= '0' && data[i].id[j] <= '9') {
+                nomor = nomor * 10 + (data[i].id[j] - '0');
+            } else {
+                valid = 0;
+            }
+        }
+        if (valid && nomor > maks) {
+            maks = nomor;
+        }
+    }
+    return maks;
+}
+
+static void inputNamaPelanggan(char nama[], int ukuran, int *batalEOF) {
+    int valid = 0;
+
+    *batalEOF = 0;
+    do {
+        printf("Nama Pelanggan       : ");
+        bacaBarisInput(nama, ukuran, batalEOF);
+        if (*batalEOF) {
+            return;
+        }
+        valid = validasiNamaPelanggan(nama);
+        if (!valid) {
+            printf("Error: Nama pelanggan tidak boleh kosong atau mengandung '|'.\n");
+        }
+    } while (!valid);
+}
+
+static void inputNoTelepon(char noTelp[], int ukuran, int *batalEOF) {
+    int valid = 0;
+
+    *batalEOF = 0;
+    do {
+        printf("Nomor Telepon        : ");
+        bacaBarisInput(noTelp, ukuran, batalEOF);
+        if (*batalEOF) {
+            return;
+        }
+        valid = validasiNoTelepon(noTelp);
+        if (!valid) {
+            printf("Error: Nomor telepon wajib berisi angka (boleh +, -, spasi) dan tidak boleh kosong.\n");
+        }
+    } while (!valid);
+}
+
+static void inputKodeLayanan(int *kodeLayanan, int *batalEOF) {
+    char baris[64];
+    char sisa;
+    int hasilScan;
+
+    *kodeLayanan = 0;
+    *batalEOF = 0;
+    printf("\nDaftar Layanan:\n");
+    printf("  1. Cuci Kering   (Rp %d/kg)\n", TARIF_CUCI_KERING);
+    printf("  2. Cuci Setrika  (Rp %d/kg)\n", TARIF_CUCI_SETRIKA);
+    printf("  3. Express       (Rp %d/kg)\n", TARIF_EXPRESS);
+    do {
+        printf("Pilih Layanan [1-3]  : ");
+        bacaBarisInput(baris, sizeof(baris), batalEOF);
+        if (*batalEOF) {
+            return;
+        }
+        hasilScan = sscanf(baris, "%d %c", kodeLayanan, &sisa);
+        if (hasilScan != 1 || *kodeLayanan < 1 || *kodeLayanan > 3) {
+            *kodeLayanan = 0;
+            printf("Error: Jenis layanan hanya boleh angka 1, 2, atau 3!\n");
+        }
+    } while (*kodeLayanan < 1 || *kodeLayanan > 3);
+}
+
+static void inputBeratCucian(float *berat, int *batalEOF) {
+    char baris[64];
+    char sisa;
+    int hasilScan;
+    int valid = 0;
+
+    *berat = 0.0f;
+    *batalEOF = 0;
+    do {
+        printf("Berat Cucian (kg)    : ");
+        bacaBarisInput(baris, sizeof(baris), batalEOF);
+        if (*batalEOF) {
+            return;
+        }
+        if (strchr(baris, ',') != NULL) {
+            printf("Error: Gunakan tanda titik (.) untuk desimal (contoh: 5.5), bukan koma!\n");
+        } else {
+            hasilScan = sscanf(baris, "%f %c", berat, &sisa);
+            if (hasilScan != 1 || !(*berat > 0.0f && *berat <= BATAS_BERAT_MAKS)) {
+                *berat = 0.0f;
+                printf("Error: Berat cucian harus berupa angka valid (> 0 dan <= %.0f kg)!\n",
+                       BATAS_BERAT_MAKS);
+            } else {
+                valid = 1;
+            }
+        }
+    } while (!valid);
+}
+
+static void cetakStrukTransaksi(const Transaksi *t, int tarif,
+                                float butuhDeterjen, float sisaStok,
+                                int suksesSimpan) {
+    printf("\n-------------------------------------------------------------\n");
+    if (suksesSimpan) {
+        printf("Transaksi berhasil disimpan!\n");
+    } else {
+        printf("Peringatan: Transaksi gagal disimpan ke file.\n");
+    }
+    printf("ID Transaksi      : %s\n", (*t).id);
+    printf("Nama              : %s\n", (*t).nama);
+    printf("No. Telepon       : %s\n", (*t).noTelp);
+    printf("Layanan           : %s (Rp %d/kg)\n", (*t).jenisLayanan, tarif);
+    printf("Berat Cucian      : %.2f kg\n", (*t).berat);
+    if ((*t).berat > BATAS_BERAT_DISKON) {
+        printf("Keterangan        : Diskon %d%% diterapkan (berat > 5 kg)\n", PERSEN_DISKON);
+    }
+    printf("Total Biaya       : Rp %d\n", (*t).totalBiaya);
+    printf("Status            : %s\n", (*t).status);
+    printf("Deterjen Terpakai : %.2f gram (Sisa stok: %.2f gram)\n",
+           butuhDeterjen, sisaStok);
+    printf("-------------------------------------------------------------\n");
+}
+
+/* ========================================================================
+ * MODUL       : muatDataDariFile()
+ * PIC         : Fajri Judika Aditya (261524011)
+ * DESKRIPSI   : Membaca seluruh data transaksi dari data_laundry.txt ke array.
+ *               Mendukung format 7 kolom, backward compatibility 6 kolom,
+ *               serta kolom kosong (||). Membuat file otomatis jika belum ada.
+ * I.S.        : data[] belum terisi, *n sembarang.
+ * F.S.        : data[0..*n-1] terisi transaksi valid dari file, *n berisi
+ *               jumlah transaksi yang berhasil dimuat.
+ * ======================================================================== */
 void muatDataDariFile(Transaksi data[], int *n) {
     FILE *fp;
     char baris[256];
-    int terbaca;
+    char strBerat[32];
+    char strBiaya[32];
+    char sisa;
+    int pos;
+    int adaKolom7;
+    float beratTemp;
+    int biayaTemp;
 
     *n = 0;
     fp = fopen(NAMA_FILE, "r");
@@ -129,25 +483,53 @@ void muatDataDariFile(Transaksi data[], int *n) {
     }
 
     while (*n < MAX && fgets(baris, sizeof(baris), fp) != NULL) {
-        terbaca = sscanf(baris, "%9[^|]|%49[^|]|%19[^|]|%19[^|]|%f|%d|%19[^\r\n]",
-                         data[*n].id,
-                         data[*n].nama,
-                         data[*n].noTelp,
-                         data[*n].jenisLayanan,
-                         &data[*n].berat,
-                         &data[*n].totalBiaya,
-                         data[*n].status);
-        if (terbaca == 7) {
-            (*n)++;
-        } else if (terbaca == 6) {
-            strcpy(data[*n].status, STATUS_BELUM);
-            (*n)++;
+        pos = 0;
+        if (!ekstrakKolom(baris, &pos, data[*n].id, (int)sizeof(data[*n].id))) {
+            continue;
         }
+        if (data[*n].id[0] == '\0') {
+            continue;
+        }
+        ekstrakKolom(baris, &pos, data[*n].nama, (int)sizeof(data[*n].nama));
+        ekstrakKolom(baris, &pos, data[*n].noTelp, (int)sizeof(data[*n].noTelp));
+        ekstrakKolom(baris, &pos, data[*n].jenisLayanan, (int)sizeof(data[*n].jenisLayanan));
+        ekstrakKolom(baris, &pos, strBerat, (int)sizeof(strBerat));
+        ekstrakKolom(baris, &pos, strBiaya, (int)sizeof(strBiaya));
+        adaKolom7 = ekstrakKolom(baris, &pos, data[*n].status, (int)sizeof(data[*n].status));
+
+        if (sscanf(strBerat, "%f %c", &beratTemp, &sisa) != 1 ||
+            !(beratTemp > 0.0f && beratTemp <= BATAS_BERAT_MAKS)) {
+            continue;
+        }
+        if (sscanf(strBiaya, "%d %c", &biayaTemp, &sisa) != 1 || biayaTemp < 0) {
+            continue;
+        }
+        if (data[*n].nama[0] == '\0' || data[*n].jenisLayanan[0] == '\0') {
+            continue;
+        }
+        if (data[*n].noTelp[0] == '\0') {
+            strcpy(data[*n].noTelp, "-");
+        }
+        data[*n].berat = beratTemp;
+        data[*n].totalBiaya = biayaTemp;
+
+        if (!adaKolom7 || data[*n].status[0] == '\0') {
+            strcpy(data[*n].status, STATUS_BELUM);
+        }
+        (*n)++;
     }
 
     fclose(fp);
 }
 
+/* ========================================================================
+ * MODUL       : simpanDataKeFile()
+ * PIC         : Fajri Judika Aditya (261524011)
+ * DESKRIPSI   : Menyimpan seluruh data transaksi dari array ke data_laundry.txt.
+ * I.S.        : data[0..n-1] terdefinisi, *berhasil sembarang.
+ * F.S.        : File data_laundry.txt tertulis ulang; *berhasil = 1 jika
+ *               berhasil atau 0 jika gagal membuka file.
+ * ======================================================================== */
 void simpanDataKeFile(Transaksi data[], int n, int *berhasil) {
     FILE *fp;
     int i;
@@ -173,10 +555,24 @@ void simpanDataKeFile(Transaksi data[], int n, int *berhasil) {
     *berhasil = 1;
 }
 
+/* ========================================================================
+ * MODUL       : generateID()
+ * PIC         : Fajri Judika Aditya (261524011)
+ * DESKRIPSI   : Membentuk string ID transaksi baru berformat L001, L002, dst.
+ * I.S.        : n >= 0 terdefinisi, idBaru[] sembarang.
+ * F.S.        : idBaru[] berisi string "L%03d" berdasarkan n + 1.
+ * ======================================================================== */
 void generateID(int n, char idBaru[]) {
     sprintf(idBaru, "L%03d", n + 1);
 }
 
+/* ========================================================================
+ * MODUL       : ambilTarif()
+ * PIC         : Fajri Judika Aditya (261524011)
+ * DESKRIPSI   : Mengembalikan tarif per kg berdasarkan kode layanan.
+ * INPUT       : kodeLayanan (1=Cuci Kering, 2=Cuci Setrika, 3=Express).
+ * OUTPUT      : Tarif per kg (int), atau 0 jika kode tidak valid.
+ * ======================================================================== */
 int ambilTarif(int kodeLayanan) {
     if (kodeLayanan == 1) {
         return TARIF_CUCI_KERING;
@@ -189,28 +585,55 @@ int ambilTarif(int kodeLayanan) {
     }
 }
 
+/* ========================================================================
+ * MODUL       : hitungBiayaAkhir()
+ * PIC         : Fajri Judika Aditya (261524011)
+ * DESKRIPSI   : Menghitung total biaya laundry termasuk diskon 10% jika
+ *               berat > 5 kg dengan pembulatan ke bilangan bulat terdekat.
+ * INPUT       : berat (float > 0), tarif (int > 0).
+ * OUTPUT      : Total biaya akhir (int), atau 0 jika input tidak valid.
+ * ======================================================================== */
 int hitungBiayaAkhir(float berat, int tarif) {
-    float biayaAwal = berat * tarif;
-    float total;
+    double biayaAwal;
+    double total;
 
+    if (!(berat > 0.0f && berat <= BATAS_BERAT_MAKS) || tarif <= 0) {
+        return 0;
+    }
+
+    biayaAwal = (double)berat * (double)tarif;
     if (berat > BATAS_BERAT_DISKON) {
-        total = biayaAwal - (biayaAwal * PERSEN_DISKON / 100.0f);
+        total = biayaAwal - (biayaAwal * (double)PERSEN_DISKON / 100.0);
     } else {
         total = biayaAwal;
     }
 
-    return (int)(total + 0.5f);
+    return (int)(total + 0.5);
 }
 
+/* ========================================================================
+ * MODUL       : inputTransaksi()
+ * PIC         : Fajri Judika Aditya (261524011)
+ * DESKRIPSI   : Prosedur koordinator pencatatan transaksi baru, validasi
+ *               input, pemotongan stok deterjen, penyimpanan file, rollback
+ *               bila gagal simpan, dan cetak struk transaksi.
+ * I.S.        : data[0..*n-1], *n, dan *stokDeterjen terdefinisi.
+ * F.S.        : Jika valid dan simpan berhasil, transaksi baru ditambahkan
+ *               ke data[], *n bertambah 1, *stokDeterjen berkurang, dan
+ *               kedua file diperbarui. Jika gagal/batal, state tetap konsisten.
+ * ======================================================================== */
 void inputTransaksi(Transaksi data[], int *n, float *stokDeterjen) {
     Transaksi baru;
     int kodeLayanan = 0;
     int tarif;
-    int i, len, valid, adaDigit, ch, statusScan;
+    int batalEOF = 0;
     int suksesPotong = 0;
     int suksesSimpanData = 0;
     int suksesSimpanStok = 0;
+    int suksesRollback = 0;
+    int nomorIDTerakhir = 0;
     float butuhDeterjen = 0.0f;
+    float stokLama = *stokDeterjen;
 
     if (*n >= MAX) {
         printf("Error: Kapasitas data transaksi sudah penuh (%d)!\n", MAX);
@@ -224,84 +647,26 @@ void inputTransaksi(Transaksi data[], int *n, float *stokDeterjen) {
            *stokDeterjen, TAKARAN_DETERJEN_PER_KG);
     printf("-------------------------------------------------------------\n");
 
-    do {
-        printf("Nama Pelanggan       : ");
-        if (fgets(baru.nama, sizeof(baru.nama), stdin) == NULL) {
-            return;
-        }
-        if (strchr(baru.nama, '\n') == NULL) {
-            while ((ch = getchar()) != '\n' && ch != EOF) {
-            }
-        }
-        len = (int)strlen(baru.nama);
-        while (len > 0 && (baru.nama[len - 1] == '\n' || baru.nama[len - 1] == '\r')) {
-            baru.nama[len - 1] = '\0';
-            len--;
-        }
-        valid = 0;
-        for (i = 0; baru.nama[i] != '\0'; i++) {
-            if (baru.nama[i] == '|') {
-                valid = -1;
-                break;
-            }
-            if (baru.nama[i] != ' ' && baru.nama[i] != '\t') {
-                valid = 1;
-            }
-        }
-        if (valid <= 0) {
-            printf("Error: Nama pelanggan tidak boleh kosong atau mengandung '|'.\n");
-        }
-    } while (valid <= 0);
+    if (!(*stokDeterjen > 0.0f)) {
+        printf("Error: Stok deterjen kosong (0.00 gram)!\n");
+        printf("Silakan tambah stok melalui menu Manajemen Deterjen terlebih dahulu.\n");
+        return;
+    }
 
-    do {
-        printf("Nomor Telepon        : ");
-        if (fgets(baru.noTelp, sizeof(baru.noTelp), stdin) == NULL) {
-            return;
-        }
-        if (strchr(baru.noTelp, '\n') == NULL) {
-            while ((ch = getchar()) != '\n' && ch != EOF) {
-            }
-        }
-        len = (int)strlen(baru.noTelp);
-        while (len > 0 && (baru.noTelp[len - 1] == '\n' || baru.noTelp[len - 1] == '\r')) {
-            baru.noTelp[len - 1] = '\0';
-            len--;
-        }
-        valid = 1;
-        adaDigit = 0;
-        for (i = 0; baru.noTelp[i] != '\0'; i++) {
-            char c = baru.noTelp[i];
-            if (c >= '0' && c <= '9') {
-                adaDigit = 1;
-            } else if (c != '+' && c != '-' && c != ' ') {
-                valid = 0;
-                break;
-            }
-        }
-        if (!valid || !adaDigit) {
-            printf("Error: Nomor telepon wajib berisi angka (boleh +, -, spasi) dan tidak boleh kosong.\n");
-        }
-    } while (!valid || !adaDigit);
+    inputNamaPelanggan(baru.nama, (int)sizeof(baru.nama), &batalEOF);
+    if (batalEOF) {
+        return;
+    }
 
-    printf("\nDaftar Layanan:\n");
-    printf("  1. Cuci Kering   (Rp 5000/kg)\n");
-    printf("  2. Cuci Setrika  (Rp 7000/kg)\n");
-    printf("  3. Express       (Rp 10000/kg)\n");
-    do {
-        printf("Pilih Layanan [1-3]  : ");
-        statusScan = scanf("%d", &kodeLayanan);
-        if (statusScan == EOF) {
-            return;
-        }
-        if (statusScan != 1) {
-            kodeLayanan = 0;
-        }
-        while ((ch = getchar()) != '\n' && ch != EOF) {
-        }
-        if (kodeLayanan < 1 || kodeLayanan > 3) {
-            printf("Error: Jenis layanan hanya boleh 1, 2, atau 3!\n");
-        }
-    } while (kodeLayanan < 1 || kodeLayanan > 3);
+    inputNoTelepon(baru.noTelp, (int)sizeof(baru.noTelp), &batalEOF);
+    if (batalEOF) {
+        return;
+    }
+
+    inputKodeLayanan(&kodeLayanan, &batalEOF);
+    if (batalEOF) {
+        return;
+    }
 
     if (kodeLayanan == 1) {
         strcpy(baru.jenisLayanan, "Cuci Kering");
@@ -311,21 +676,10 @@ void inputTransaksi(Transaksi data[], int *n, float *stokDeterjen) {
         strcpy(baru.jenisLayanan, "Express");
     }
 
-    do {
-        printf("Berat Cucian (kg)    : ");
-        statusScan = scanf("%f", &baru.berat);
-        if (statusScan == EOF) {
-            return;
-        }
-        if (statusScan != 1) {
-            baru.berat = 0.0f;
-        }
-        while ((ch = getchar()) != '\n' && ch != EOF) {
-        }
-        if (baru.berat <= 0.0f) {
-            printf("Error: Berat cucian harus lebih besar dari 0!\n");
-        }
-    } while (baru.berat <= 0.0f);
+    inputBeratCucian(&baru.berat, &batalEOF);
+    if (batalEOF) {
+        return;
+    }
 
     butuhDeterjen = hitungKebutuhanDeterjen(baru.berat);
     suksesPotong = kurangiStokDeterjen(stokDeterjen, butuhDeterjen);
@@ -337,7 +691,8 @@ void inputTransaksi(Transaksi data[], int *n, float *stokDeterjen) {
         return;
     }
 
-    generateID(*n, baru.id);
+    nomorIDTerakhir = cariNomorIDTerbesar(data, *n);
+    generateID(nomorIDTerakhir, baru.id);
     tarif = ambilTarif(kodeLayanan);
     baru.totalBiaya = hitungBiayaAkhir(baru.berat, tarif);
     strcpy(baru.status, STATUS_BELUM);
@@ -345,29 +700,35 @@ void inputTransaksi(Transaksi data[], int *n, float *stokDeterjen) {
     data[*n] = baru;
     (*n)++;
     simpanDataKeFile(data, *n, &suksesSimpanData);
-    simpanStokDeterjen(*stokDeterjen, &suksesSimpanStok);
+    if (!suksesSimpanData) {
+        (*n)--;
+        *stokDeterjen = stokLama;
+        printf("\nError: Gagal menyimpan %s! Transaksi dibatalkan agar data tetap konsisten.\n",
+               NAMA_FILE);
+        return;
+    }
 
-    printf("\n-------------------------------------------------------------\n");
-    if (suksesSimpanData && suksesSimpanStok) {
-        printf("Transaksi berhasil disimpan!\n");
-    } else {
-        printf("Peringatan: Transaksi tercatat di memori, namun gagal menyimpan file.\n");
+    simpanStokDeterjen(*stokDeterjen, &suksesSimpanStok);
+    if (!suksesSimpanStok) {
+        (*n)--;
+        *stokDeterjen = stokLama;
+        simpanDataKeFile(data, *n, &suksesRollback);
+        printf("\nError: Gagal menyimpan %s! Transaksi dibatalkan agar stok tetap konsisten.\n",
+               NAMA_FILE_DETERJEN);
+        return;
     }
-    printf("ID Transaksi      : %s\n", baru.id);
-    printf("Nama              : %s\n", baru.nama);
-    printf("No. Telepon       : %s\n", baru.noTelp);
-    printf("Layanan           : %s (Rp %d/kg)\n", baru.jenisLayanan, tarif);
-    printf("Berat Cucian      : %.2f kg\n", baru.berat);
-    if (baru.berat > BATAS_BERAT_DISKON) {
-        printf("Keterangan        : Diskon %d%% diterapkan (berat > 5 kg)\n", PERSEN_DISKON);
-    }
-    printf("Total Biaya       : Rp %d\n", baru.totalBiaya);
-    printf("Status            : %s\n", baru.status);
-    printf("Deterjen Terpakai : %.2f gram (Sisa stok: %.2f gram)\n",
-           butuhDeterjen, *stokDeterjen);
-    printf("-------------------------------------------------------------\n");
+
+    cetakStrukTransaksi(&baru, tarif, butuhDeterjen, *stokDeterjen, 1);
 }
 
+/* ========================================================================
+ * MODUL       : normalisasiInputID()
+ * PIC         : Fajri Judika Aditya (261524011)
+ * DESKRIPSI   : Menormalisasi input nomor/ID (misal "5" atau "l005") menjadi
+ *               format standar "L005".
+ * I.S.        : input[] terdefinisi, idHasil[] sembarang.
+ * F.S.        : idHasil[] berisi "L%03d" jika valid, atau "" jika tidak valid.
+ * ======================================================================== */
 void normalisasiInputID(char input[], char idHasil[]) {
     int start = 0;
     int end = (int)strlen(input) - 1;
@@ -411,6 +772,13 @@ void normalisasiInputID(char input[], char idHasil[]) {
     }
 }
 
+/* ========================================================================
+ * MODUL       : cariIndeksByID()
+ * PIC         : Fajri Judika Aditya (261524011)
+ * DESKRIPSI   : Mencari indeks transaksi pada array berdasarkan ID target.
+ * INPUT       : data[], n (jumlah data), idTarget[] (string ID).
+ * OUTPUT      : Indeks (0..n-1) jika ditemukan, atau -1 jika tidak ditemukan.
+ * ======================================================================== */
 int cariIndeksByID(Transaksi data[], int n, char idTarget[]) {
     int i;
 
@@ -423,21 +791,35 @@ int cariIndeksByID(Transaksi data[], int n, char idTarget[]) {
     return -1;
 }
 
+/* ========================================================================
+ * MODUL       : tandaiCucianSelesai()
+ * PIC         : Fajri Judika Aditya (261524011)
+ * DESKRIPSI   : Mengubah status satu transaksi menjadi "Selesai".
+ * I.S.        : (*t).status terdefinisi.
+ * F.S.        : (*t).status bernilai STATUS_SELESAI ("Selesai").
+ * ======================================================================== */
 void tandaiCucianSelesai(Transaksi *t) {
     strcpy((*t).status, STATUS_SELESAI);
 }
 
+/* ========================================================================
+ * MODUL       : cetakTransaksiByStatus()
+ * PIC         : Fajri Judika Aditya (261524011)
+ * DESKRIPSI   : Menampilkan daftar transaksi yang cocok dengan statusTarget.
+ * I.S.        : data[0..n-1] dan statusTarget[] terdefinisi.
+ * F.S.        : Tabel transaksi berstatus statusTarget ditampilkan ke stdout.
+ * ======================================================================== */
 void cetakTransaksiByStatus(Transaksi data[], int n, char statusTarget[]) {
     int i;
     int ditemukan = 0;
     char judul[64];
 
-    sprintf(judul, "DAFTAR CUCIAN - STATUS: %s", statusTarget);
+    snprintf(judul, sizeof(judul), "DAFTAR CUCIAN - STATUS: %s", statusTarget);
     tampilkanHeaderTabel(judul);
 
     for (i = 0; i < n; i++) {
         if (strcmp(data[i].status, statusTarget) == 0) {
-            printf("%-5s | %-18s | %-13s | %-12s | %6.2f kg | Rp %-7d | %-12s\n",
+            printf("%-5s | %-18.18s | %-13.13s | %-12.12s | %6.2f kg | Rp %-7d | %-12s\n",
                    data[i].id,
                    data[i].nama,
                    data[i].noTelp,
@@ -456,13 +838,23 @@ void cetakTransaksiByStatus(Transaksi data[], int n, char statusTarget[]) {
     printf("Total cucian (%s): %d\n", statusTarget, ditemukan);
 }
 
+/* ========================================================================
+ * MODUL       : kelolaCeklisSelesai()
+ * PIC         : Fajri Judika Aditya (261524011)
+ * DESKRIPSI   : Mengelola alur penandaan cucian yang sudah selesai via ID
+ *               dan menyimpannya ke data_laundry.txt.
+ * I.S.        : data[0..*n-1] dan *n terdefinisi.
+ * F.S.        : Transaksi terpilih berstatus "Selesai" di memori dan file,
+ *               atau batal bila pengguna mengetik 0 / mencapai EOF.
+ * ======================================================================== */
 void kelolaCeklisSelesai(Transaksi data[], int *n) {
     char inputID[20];
     char idTarget[10];
-    int i, start, end, idx, ch;
+    int i, start, end, idx;
     int jumlahBelum = 0;
     int selesai = 0;
     int suksesSimpan = 0;
+    int batalEOF = 0;
 
     printf("===============================================================================================\n");
     printf("                                 CEKLIS CUCIAN SELESAI\n");
@@ -488,22 +880,17 @@ void kelolaCeklisSelesai(Transaksi data[], int *n) {
 
     do {
         printf("\nMasukkan nomor/ID cucian yang sudah selesai (contoh: 5 atau L005, ketik 0 untuk batal): ");
-        if (fgets(inputID, sizeof(inputID), stdin) == NULL) {
+        bacaBarisInput(inputID, (int)sizeof(inputID), &batalEOF);
+        if (batalEOF) {
             return;
-        }
-        if (strchr(inputID, '\n') == NULL) {
-            while ((ch = getchar()) != '\n' && ch != EOF) {
-            }
         }
 
         start = 0;
         end = (int)strlen(inputID) - 1;
-        while (start <= end && (inputID[start] == ' ' || inputID[start] == '\t' ||
-                                inputID[start] == '\r' || inputID[start] == '\n')) {
+        while (start <= end && (inputID[start] == ' ' || inputID[start] == '\t')) {
             start++;
         }
-        while (end >= start && (inputID[end] == ' ' || inputID[end] == '\t' ||
-                                inputID[end] == '\r' || inputID[end] == '\n')) {
+        while (end >= start && (inputID[end] == ' ' || inputID[end] == '\t')) {
             end--;
         }
 
@@ -528,9 +915,10 @@ void kelolaCeklisSelesai(Transaksi data[], int *n) {
                     if (suksesSimpan) {
                         printf("Berhasil! Cucian %s (%s) telah ditandai %s.\n",
                                data[idx].id, data[idx].nama, data[idx].status);
-                        printf("Status diperbarui dan berpindah ke Daftar Cucian Selesai.\n");
+                        printf("Status terbaru telah disimpan ke %s.\n", NAMA_FILE);
                     } else {
-                        printf("Peringatan: Status berubah di memori, namun gagal menyimpan file %s!\n",
+                        strcpy(data[idx].status, STATUS_BELUM);
+                        printf("Error: Gagal menyimpan file %s! Perubahan status dibatalkan.\n",
                                NAMA_FILE);
                     }
                     printf("-------------------------------------------------------------\n");
