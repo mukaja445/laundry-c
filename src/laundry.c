@@ -560,7 +560,7 @@ int hitungTotalPendapatan(Transaksi data[], int n) {
     return totalPendapatan;
 }
 
-void cetakRekapitulasi(Transaksi data[], int n, float stokDeterjen) {
+void cetakRekapitulasi(Transaksi data[], int n) {
     float totalBerat = hitungTotalBerat(data, n);
     int jmlDiskon = hitungTransaksiDiskon(data, n);
     int totalPendapatan = hitungTotalPendapatan(data, n);
@@ -572,7 +572,6 @@ void cetakRekapitulasi(Transaksi data[], int n, float stokDeterjen) {
     printf("Total Berat Cucian        : %.2f kg\n", totalBerat);
     printf("Transaksi Mendapat Diskon : %d\n", jmlDiskon);
     printf("Total Pendapatan          : Rp %d\n", totalPendapatan);
-    printf("Sisa Stok Deterjen        : %.2f gram\n", stokDeterjen);
     printf("=================================\n");
 }
 
@@ -686,71 +685,5 @@ void kelolaDeterjen(float *stok) {
 
     if (pilih == 1) {
         prosesTambahStok(stok);
-    }
-}
-void simpanStokDeterjen(float stok, int *berhasil) {
-    FILE *fp = fopen(NAMA_FILE_DETERJEN, "w");
-    if (fp == NULL) {
-        *berhasil = 0;
-        return;
-    }
-    fprintf(fp, "%.2f\n", stok);
-    fclose(fp);
-    *berhasil = 1;
-}
-
-float hitungKebutuhanDeterjen(float berat) {
-    return berat * TAKARAN_DETERJEN_PER_KG;
-}
-
-int tambahStokDeterjen(float *stok, float jumlah) {
-    if (jumlah <= 0.0f) {
-        return 0;
-    }
-    *stok += jumlah;
-    return 1;
-}
-
-int kurangiStokDeterjen(float *stok, float kebutuhan) {
-    if (*stok < kebutuhan) {
-        return 0;
-    }
-    *stok -= kebutuhan;
-    return 1;
-}
-
-void kelolaDeterjen(float *stok) {
-    int pilih = 0;
-    int sukses = 0;
-    float tambah = 0.0f;
-    int ch;
-
-    printf("\n=== MANAJEMEN DETERJEN ===\n");
-    printf("Sisa stok  : %.2f gram\n", *stok);
-    printf("Takaran/kg : %.2f gram\n", TAKARAN_DETERJEN_PER_KG);
-    printf("1. Tambah Stok | 2. Kembali\n");
-    printf("Pilih [1-2]: ");
-    if (scanf("%d", &pilih) != 1) {
-        pilih = 0;
-    }
-    while ((ch = getchar()) != '\n' && ch != EOF);
-
-    if (pilih == 1) {
-        printf("Masukkan jumlah tambah stok (gram): ");
-        if (scanf("%f", &tambah) != 1) {
-            tambah = 0.0f;
-        }
-        while ((ch = getchar()) != '\n' && ch != EOF);
-
-        if (tambahStokDeterjen(stok, tambah)) {
-            simpanStokDeterjen(*stok, &sukses);
-            if (sukses) {
-                printf("Stok berhasil ditambah! Sisa stok: %.2f gram\n", *stok);
-            } else {
-                printf("Error: Gagal menyimpan file!\n");
-            }
-        } else {
-            printf("Error: Jumlah harus lebih besar dari 0!\n");
-        }
     }
 }
