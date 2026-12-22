@@ -55,6 +55,12 @@ float bacaJumlahTambahStok(void);
 void prosesTambahStok(float *stok);
 void kelolaDeterjen(float *stok);
 
+// Modul PIC 3 (Aqeel) - fungsi yang digunakan oleh main()
+void clearScreen(void);
+void jedaLayar(void);
+void tampilkanMenuUtama(void);
+void kelolaMenuCetak(Transaksi data[], int n);
+
 int main(void) {
     Transaksi data[MAX];
     int jumlahData = 0;
@@ -69,11 +75,11 @@ int main(void) {
     do {
         clearScreen();
         tampilkanMenuUtama();
-        printf("Pilih menu [1-4]: ");
+        printf("Pilih menu [1-5]: ");
         statusScan = scanf("%d", &pilihan);
 
         if (statusScan == EOF) {
-            pilihan = 4;
+            pilihan = 5;
             printf("Input berakhir. Keluar program.\n");
         } else {
             if (statusScan != 1) {
@@ -89,16 +95,20 @@ int main(void) {
                 kelolaMenuCetak(data, jumlahData);
             } else if (pilihan == 3) {
                 clearScreen();
-                kelolaDeterjen(&stokDeterjen);
+                kelolaCeklisSelesai(data, &jumlahData);
                 jedaLayar();
             } else if (pilihan == 4) {
+                clearScreen();
+                kelolaDeterjen(&stokDeterjen);
+                jedaLayar();
+            } else if (pilihan == 5) {
                 printf("Terima kasih telah menggunakan Aplikasi Laundry.\n");
             } else {
-                printf("Error: Pilihan tidak valid! Masukkan angka 1, 2, 3, atau 4.\n");
+                printf("Error: Pilihan tidak valid! Masukkan angka 1, 2, 3, 4, atau 5.\n");
                 jedaLayar();
             }
         }
-    } while (pilihan != 4);
+    } while (pilihan != 5);
 
     return 0;
 }
@@ -685,4 +695,354 @@ void kelolaDeterjen(float *stok) {
     if (pilih == 1) {
         prosesTambahStok(stok);
     }
+}
+
+/* ========================================================================
+ * AWAL INTEGRASI MODUL PIC 3 - AQEEL
+ * Implementasi PIC 3 ditempatkan di bagian paling bawah sesuai permintaan.
+ * ======================================================================== */
+
+/* =========================================================================
+ * PIC 3 - Aqeel Rehansage Muhammad Farhan (261524003)
+ * Modul Tampilan, Utilitas & Laporan (Modularized)
+ * ========================================================================= */
+
+/* =========================================================================
+ * PROTOTIPE HELPER INTERNAL PIC 3
+ * Fungsi-fungsi berikut hanya digunakan di dalam file ini (static).
+ * ========================================================================= */
+
+/* ========================================================================
+ * MODUL       : cetakBarisTransaksi()
+ * PIC         : Aqeel Rehansage Muhammad Farhan (261524003)
+ * DESKRIPSI   : Mencetak satu baris informasi transaksi ke layar.
+ * INPUT       : t (pointer ke data Transaksi, hanya dibaca).
+ * OUTPUT      : Satu baris transaksi ditampilkan ke stdout.
+ * ======================================================================== */
+static void cetakBarisTransaksi(const Transaksi *t);
+
+/* ========================================================================
+ * MODUL       : namaLayananByKode()
+ * PIC         : Aqeel Rehansage Muhammad Farhan (261524003)
+ * DESKRIPSI   : Mengonversi kode layanan menjadi nama layanan.
+ * INPUT       : kodeLayanan (integer; 1=Cuci Kering, 2=Cuci Setrika,
+ *               3=Express).
+ * OUTPUT      : Pointer ke string nama layanan; string kosong jika kode
+ *               layanan tidak dikenali.
+ * ======================================================================== */
+static const char *namaLayananByKode(int kodeLayanan);
+
+/* ========================================================================
+ * MODUL       : tampilkanSubMenuCetak()
+ * PIC         : Aqeel Rehansage Muhammad Farhan (261524003)
+ * DESKRIPSI   : Menampilkan pilihan submenu untuk fitur cetak data laundry.
+ * INPUT       : Tidak ada.
+ * OUTPUT      : Submenu cetak ditampilkan ke stdout.
+ * ======================================================================== */
+static void tampilkanSubMenuCetak(void);
+
+/* ========================================================================
+ * MODUL       : bacaPilihanCetak()
+ * PIC         : Aqeel Rehansage Muhammad Farhan (261524003)
+ * DESKRIPSI   : Membaca pilihan pengguna pada submenu cetak dan
+ *               membersihkan sisa karakter pada stdin.
+ * INPUT       : Tidak ada; nilai dibaca dari stdin.
+ * OUTPUT      : Nilai pilihan pengguna; 0 jika input bukan integer dan
+ *               -1 jika mencapai EOF.
+ * ======================================================================== */
+static int bacaPilihanCetak(void);
+
+/* ========================================================================
+ * MODUL       : bacaKodeLayanan()
+ * PIC         : Aqeel Rehansage Muhammad Farhan (261524003)
+ * DESKRIPSI   : Meminta dan membaca kode layanan sampai pengguna memasukkan
+ *               kode yang valid.
+ * INPUT       : Tidak ada; nilai dibaca dari stdin.
+ * OUTPUT      : Kode layanan 1-3; -1 jika mencapai EOF.
+ * ======================================================================== */
+static int bacaKodeLayanan(void);
+
+/* =========================================================================
+ * PROTOTIPE FUNGSI PUBLIK PIC 3
+ * Fungsi-fungsi berikut dapat dipanggil oleh bagian program lain.
+ * ========================================================================= */
+
+/* ========================================================================
+ * MODUL       : clearScreen()
+ * PIC         : Aqeel Rehansage Muhammad Farhan (261524003)
+ * DESKRIPSI   : Membersihkan tampilan terminal sesuai sistem operasi.
+ * INPUT       : Tidak ada.
+ * OUTPUT      : Layar terminal dibersihkan.
+ * ======================================================================== */
+void clearScreen(void);
+
+/* ========================================================================
+ * MODUL       : jedaLayar()
+ * PIC         : Aqeel Rehansage Muhammad Farhan (261524003)
+ * DESKRIPSI   : Menghentikan sementara alur program sampai pengguna
+ *               menekan Enter atau input mencapai EOF.
+ * INPUT       : Tidak ada; karakter dibaca dari stdin.
+ * OUTPUT      : Program melanjutkan eksekusi setelah Enter atau EOF.
+ * ======================================================================== */
+void jedaLayar(void);
+
+/* ========================================================================
+ * MODUL       : tampilkanMenuUtama()
+ * PIC         : Aqeel Rehansage Muhammad Farhan (261524003)
+ * DESKRIPSI   : Menampilkan pilihan menu utama aplikasi laundry.
+ * INPUT       : Tidak ada.
+ * OUTPUT      : Menu utama ditampilkan ke stdout.
+ * ======================================================================== */
+void tampilkanMenuUtama(void);
+
+/* ========================================================================
+ * MODUL       : tampilkanHeaderTabel()
+ * PIC         : Aqeel Rehansage Muhammad Farhan (261524003)
+ * DESKRIPSI   : Menampilkan judul dan header kolom tabel transaksi.
+ * INPUT       : judul[] (string judul laporan, hanya dibaca).
+ * OUTPUT      : Judul dan header tabel ditampilkan ke stdout.
+ * ======================================================================== */
+void tampilkanHeaderTabel(char judul[]);
+
+/* ========================================================================
+ * MODUL       : cetakSemuaTransaksi()
+ * PIC         : Aqeel Rehansage Muhammad Farhan (261524003)
+ * DESKRIPSI   : Menampilkan seluruh transaksi yang tersimpan dalam array.
+ * INPUT       : data[] (array Transaksi, dibaca); n (jumlah transaksi).
+ * OUTPUT      : Seluruh baris transaksi ditampilkan; pesan khusus
+ *               ditampilkan jika tidak ada transaksi.
+ * ======================================================================== */
+void cetakSemuaTransaksi(Transaksi data[], int n);
+
+/* ========================================================================
+ * MODUL       : cetakTransaksiPerLayanan()
+ * PIC         : Aqeel Rehansage Muhammad Farhan (261524003)
+ * DESKRIPSI   : Menampilkan transaksi yang sesuai dengan jenis layanan
+ *               berdasarkan kode layanan yang diberikan.
+ * INPUT       : data[] (array Transaksi, dibaca); n (jumlah transaksi);
+ *               kodeLayanan (1=Cuci Kering, 2=Cuci Setrika, 3=Express).
+ * OUTPUT      : Transaksi yang cocok ditampilkan; pesan khusus ditampilkan
+ *               jika tidak ditemukan transaksi untuk layanan tersebut.
+ * ======================================================================== */
+void cetakTransaksiPerLayanan(Transaksi data[], int n, int kodeLayanan);
+
+/* ========================================================================
+ * MODUL       : kelolaMenuCetak()
+ * PIC         : Aqeel Rehansage Muhammad Farhan (261524003)
+ * DESKRIPSI   : Mengatur alur submenu cetak, menerima pilihan pengguna,
+ *               dan memanggil fungsi laporan yang sesuai.
+ * INPUT       : data[] (array Transaksi, dibaca); n (jumlah transaksi).
+ * OUTPUT      : Submenu dijalankan sampai pengguna memilih kembali,
+ *               atau proses input mencapai EOF.
+ * ======================================================================== */
+void kelolaMenuCetak(Transaksi data[], int n);
+
+/* --- Helper Internal --- */
+static void cetakBarisTransaksi(const Transaksi *t) {
+    printf("%-5s | %-18s | %-13s | %-12s | %6.2f kg | Rp %-7d | %-12s\n",
+           t->id,
+           t->nama,
+           t->noTelp,
+           t->jenisLayanan,
+           t->berat,
+           t->totalBiaya,
+           t->status);
+}
+
+static const char *namaLayananByKode(int kodeLayanan) {
+    if (kodeLayanan == 1) {
+        return "Cuci Kering";
+    } else if (kodeLayanan == 2) {
+        return "Cuci Setrika";
+    } else if (kodeLayanan == 3) {
+        return "Express";
+    }
+    return "";
+}
+
+static void tampilkanSubMenuCetak(void) {
+    printf("=============================================================\n");
+    printf("                      CETAK DATA LAUNDRY\n");
+    printf("=============================================================\n");
+    printf("1. Tampilkan Seluruh Transaksi Laundry\n");
+    printf("2. Tampilkan Transaksi Berdasarkan Jenis Layanan\n");
+    printf("3. Tampilkan Rekapitulasi Transaksi\n");
+    printf("4. Kembali ke Menu Utama\n");
+    printf("-------------------------------------------------------------\n");
+}
+
+static int bacaPilihanCetak(void) {
+    int pilihan = 0;
+    int statusScan;
+    int ch;
+
+    printf("Pilih menu cetak [1-4]: ");
+    statusScan = scanf("%d", &pilihan);
+    if (statusScan == EOF) {
+        return -1;
+    }
+    if (statusScan != 1) {
+        pilihan = 0;
+    }
+    while ((ch = getchar()) != '\n' && ch != EOF) {
+        /* bersihkan sisa buffer */
+    }
+    return pilihan;
+}
+
+static int bacaKodeLayanan(void) {
+    int kodeLayanan = 0;
+    int statusScan;
+    int ch;
+
+    do {
+        printf("Pilih Jenis Layanan:\n");
+        printf("  1. Cuci Kering\n");
+        printf("  2. Cuci Setrika\n");
+        printf("  3. Express\n");
+        printf("Masukkan kode [1-3]: ");
+        statusScan = scanf("%d", &kodeLayanan);
+        if (statusScan == EOF) {
+            return -1;
+        }
+        if (statusScan != 1) {
+            kodeLayanan = 0;
+        }
+        while ((ch = getchar()) != '\n' && ch != EOF) {
+            /* bersihkan sisa buffer */
+        }
+        if (kodeLayanan < 1 || kodeLayanan > 3) {
+            printf("Error: Pilihan layanan hanya 1, 2, atau 3!\n");
+        }
+    } while (kodeLayanan < 1 || kodeLayanan > 3);
+
+    return kodeLayanan;
+}
+
+/* --- Implementasi 7 Modul Utama PIC 3 --- */
+
+/* 1. clearScreen */
+void clearScreen(void) {
+    fflush(stdout);
+#if defined(_WIN32) || defined(_WIN64)
+    system("cls");
+#else
+    system("clear");
+#endif
+}
+
+/* 2. jedaLayar */
+void jedaLayar(void) {
+    int ch;
+    printf("Tekan Enter untuk melanjutkan...");
+    fflush(stdout);
+    while ((ch = getchar()) != '\n' && ch != EOF) {
+        /* menunggu pengguna menekan Enter */
+    }
+}
+
+/* 3. tampilkanMenuUtama */
+void tampilkanMenuUtama(void) {
+    printf("=============================================================\n");
+    printf("                      APLIKASI LAUNDRY\n");
+    printf("=============================================================\n");
+    printf("1. Input Transaksi\n");
+    printf("2. Cetak Data Laundry\n");
+    printf("3. Ceklis Cucian Selesai\n");
+    printf("4. Manajemen Deterjen\n");
+    printf("5. Keluar Program\n");
+    printf("-------------------------------------------------------------\n");
+}
+
+/* 4. tampilkanHeaderTabel */
+void tampilkanHeaderTabel(char judul[]) {
+    printf("===============================================================================================\n");
+    printf("  %s\n", judul);
+    printf("===============================================================================================\n");
+    printf("%-5s | %-18s | %-13s | %-12s | %-9s | %-10s | %-12s\n",
+           "ID", "Nama Pelanggan", "No. Telepon", "Layanan", "Berat", "Biaya", "Status");
+    printf("-----------------------------------------------------------------------------------------------\n");
+}
+
+/* 5. cetakSemuaTransaksi */
+void cetakSemuaTransaksi(Transaksi data[], int n) {
+    int i;
+
+    tampilkanHeaderTabel("LAPORAN SELURUH TRANSAKSI LAUNDRY");
+    if (n == 0) {
+        printf("Belum ada data transaksi laundry.\n");
+    } else {
+        for (i = 0; i < n; i++) {
+            cetakBarisTransaksi(&data[i]);
+        }
+    }
+    printf("===============================================================================================\n");
+}
+
+/* 6. cetakTransaksiPerLayanan */
+void cetakTransaksiPerLayanan(Transaksi data[], int n, int kodeLayanan) {
+    int i;
+    int ditemukan = 0;
+    const char *target = namaLayananByKode(kodeLayanan);
+
+    tampilkanHeaderTabel("LAPORAN TRANSAKSI PER JENIS LAYANAN");
+    printf("Filter Layanan: %s\n", target);
+    printf("-----------------------------------------------------------------------------------------------\n");
+
+    for (i = 0; i < n; i++) {
+        if (strcmp(data[i].jenisLayanan, target) == 0) {
+            cetakBarisTransaksi(&data[i]);
+            ditemukan++;
+        }
+    }
+
+    if (ditemukan == 0) {
+        printf("Belum ada transaksi untuk layanan %s.\n", target);
+    }
+    printf("===============================================================================================\n");
+}
+
+/* 7. kelolaMenuCetak */
+void kelolaMenuCetak(Transaksi data[], int n) {
+    int pilihan = 0;
+    int kodeLayanan = 0;
+
+    do {
+        clearScreen();
+        tampilkanSubMenuCetak();
+        pilihan = bacaPilihanCetak();
+
+        if (pilihan < 0) {
+            pilihan = 4;
+        } else {
+            switch (pilihan) {
+                case 1:
+                    clearScreen();
+                    cetakSemuaTransaksi(data, n);
+                    jedaLayar();
+                    break;
+                case 2:
+                    kodeLayanan = bacaKodeLayanan();
+                    if (kodeLayanan < 0) {
+                        return;
+                    }
+                    clearScreen();
+                    cetakTransaksiPerLayanan(data, n, kodeLayanan);
+                    jedaLayar();
+                    break;
+                case 3:
+                    clearScreen();
+                    cetakRekapitulasi(data, n);
+                    jedaLayar();
+                    break;
+                case 4:
+                    /* kembali ke menu utama */
+                    break;
+                default:
+                    printf("Error: Pilihan tidak valid! Masukkan angka 1-4.\n");
+                    jedaLayar();
+                    break;
+            }
+        }
+    } while (pilihan != 4);
 }
