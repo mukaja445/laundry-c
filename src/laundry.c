@@ -1318,14 +1318,16 @@ void kelolaDeterjen(float *stok) {
     int pilih;
 
     do {
-        printf("\n");
+        clearScreen();
         tampilkanMenuDeterjen(*stok);
         bacaPilihanMenuDeterjen(&pilih);
 
         if (pilih == 1) {
             prosesTambahStok(stok);
+            jedaLayar();
         } else if (pilih != 2) {
             printf("Error: Pilihan tidak valid! Masukkan angka 1 atau 2.\n");
+            jedaLayar();
         }
     } while (pilih != 2);
 }
