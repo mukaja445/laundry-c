@@ -1,9 +1,18 @@
 #include <stdio.h>
 #include <string.h>
+#include <stdlib.h>
 
 #define BATAS_BERAT_DISKON 5.0f
 #define TAKARAN_DETERJEN_PER_KG 10.0f
 #define NAMA_FILE_DETERJEN "stok_deterjen.txt"
+#define MAX 100
+#define TARIF_CUCI_KERING 5000
+#define TARIF_CUCI_SETRIKA 7000
+#define TARIF_EXPRESS 10000
+#define PERSEN_DISKON 10
+#define NAMA_FILE "data_laundry.txt"
+#define STATUS_BELUM "Belum Proses"
+#define STATUS_SELESAI "Selesai"
 
 typedef struct {
     char id[10];
@@ -12,7 +21,13 @@ typedef struct {
     char jenisLayanan[20];
     float berat;
     int totalBiaya;
+    char status[20];
 } Transaksi;
+
+// Modul Bagian 1 (Fajri)
+void muatDataDariFile(Transaksi data[], int *n);
+void simpanDataKeFile(Transaksi data[], int n, int *berhasil);
+void generateID(int n, char idBaru[]);
 
 // Modul perhitungan & rekapitulasi
 float hitungTotalBerat(Transaksi data[], int n);
@@ -74,6 +89,70 @@ int main(void) {
     } while (pilihan != 4);
 
     return 0;
+}
+
+void muatDataDariFile(Transaksi data[], int *n) {
+    FILE *fp;
+    char baris[256];
+    int terbaca;
+
+    *n = 0;
+    fp = fopen(NAMA_FILE, "r");
+    if (fp == NULL) {
+        fp = fopen(NAMA_FILE, "w");
+        if (fp != NULL) {
+            fclose(fp);
+        }
+        return;
+    }
+
+    while (*n < MAX && fgets(baris, sizeof(baris), fp) != NULL) {
+        terbaca = sscanf(baris, "%9[^|]|%49[^|]|%19[^|]|%19[^|]|%f|%d|%19[^\r\n]",
+                         data[*n].id,
+                         data[*n].nama,
+                         data[*n].noTelp,
+                         data[*n].jenisLayanan,
+                         &data[*n].berat,
+                         &data[*n].totalBiaya,
+                         data[*n].status);
+        if (terbaca == 7) {
+            (*n)++;
+        } else if (terbaca == 6) {
+            strcpy(data[*n].status, STATUS_BELUM);
+            (*n)++;
+        }
+    }
+
+    fclose(fp);
+}
+
+void simpanDataKeFile(Transaksi data[], int n, int *berhasil) {
+    FILE *fp;
+    int i;
+
+    fp = fopen(NAMA_FILE, "w");
+    if (fp == NULL) {
+        *berhasil = 0;
+        return;
+    }
+
+    for (i = 0; i < n; i++) {
+        fprintf(fp, "%s|%s|%s|%s|%.2f|%d|%s\n",
+                data[i].id,
+                data[i].nama,
+                data[i].noTelp,
+                data[i].jenisLayanan,
+                data[i].berat,
+                data[i].totalBiaya,
+                data[i].status);
+    }
+
+    fclose(fp);
+    *berhasil = 1;
+}
+
+void generateID(int n, char idBaru[]) {
+    sprintf(idBaru, "L%03d", n + 1);
 }
 
 float hitungTotalBerat(Transaksi data[], int n) {
