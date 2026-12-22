@@ -28,6 +28,9 @@ typedef struct {
 void muatDataDariFile(Transaksi data[], int *n);
 void simpanDataKeFile(Transaksi data[], int n, int *berhasil);
 void generateID(int n, char idBaru[]);
+int ambilTarif(int kodeLayanan);
+int hitungBiayaAkhir(float berat, int tarif);
+void inputTransaksi(Transaksi data[], int *n, float *stokDeterjen);
 
 // Modul perhitungan & rekapitulasi
 float hitungTotalBerat(Transaksi data[], int n);
@@ -153,6 +156,197 @@ void simpanDataKeFile(Transaksi data[], int n, int *berhasil) {
 
 void generateID(int n, char idBaru[]) {
     sprintf(idBaru, "L%03d", n + 1);
+}
+
+int ambilTarif(int kodeLayanan) {
+    if (kodeLayanan == 1) {
+        return TARIF_CUCI_KERING;
+    } else if (kodeLayanan == 2) {
+        return TARIF_CUCI_SETRIKA;
+    } else if (kodeLayanan == 3) {
+        return TARIF_EXPRESS;
+    } else {
+        return 0;
+    }
+}
+
+int hitungBiayaAkhir(float berat, int tarif) {
+    float biayaAwal = berat * tarif;
+    float total;
+
+    if (berat > BATAS_BERAT_DISKON) {
+        total = biayaAwal - (biayaAwal * PERSEN_DISKON / 100.0f);
+    } else {
+        total = biayaAwal;
+    }
+
+    return (int)(total + 0.5f);
+}
+
+void inputTransaksi(Transaksi data[], int *n, float *stokDeterjen) {
+    Transaksi baru;
+    int kodeLayanan = 0;
+    int tarif;
+    int i, len, valid, adaDigit, ch, statusScan;
+    int suksesPotong = 0;
+    int suksesSimpanData = 0;
+    int suksesSimpanStok = 0;
+    float butuhDeterjen = 0.0f;
+
+    if (*n >= MAX) {
+        printf("Error: Kapasitas data transaksi sudah penuh (%d)!\n", MAX);
+        return;
+    }
+
+    printf("=============================================================\n");
+    printf("                  INPUT TRANSAKSI LAUNDRY\n");
+    printf("=============================================================\n");
+    printf("Sisa Stok Deterjen   : %.2f gram (%.2f gram/kg)\n",
+           *stokDeterjen, TAKARAN_DETERJEN_PER_KG);
+    printf("-------------------------------------------------------------\n");
+
+    do {
+        printf("Nama Pelanggan       : ");
+        if (fgets(baru.nama, sizeof(baru.nama), stdin) == NULL) {
+            return;
+        }
+        if (strchr(baru.nama, '\n') == NULL) {
+            while ((ch = getchar()) != '\n' && ch != EOF) {
+            }
+        }
+        len = (int)strlen(baru.nama);
+        while (len > 0 && (baru.nama[len - 1] == '\n' || baru.nama[len - 1] == '\r')) {
+            baru.nama[len - 1] = '\0';
+            len--;
+        }
+        valid = 0;
+        for (i = 0; baru.nama[i] != '\0'; i++) {
+            if (baru.nama[i] == '|') {
+                valid = -1;
+                break;
+            }
+            if (baru.nama[i] != ' ' && baru.nama[i] != '\t') {
+                valid = 1;
+            }
+        }
+        if (valid <= 0) {
+            printf("Error: Nama pelanggan tidak boleh kosong atau mengandung '|'.\n");
+        }
+    } while (valid <= 0);
+
+    do {
+        printf("Nomor Telepon        : ");
+        if (fgets(baru.noTelp, sizeof(baru.noTelp), stdin) == NULL) {
+            return;
+        }
+        if (strchr(baru.noTelp, '\n') == NULL) {
+            while ((ch = getchar()) != '\n' && ch != EOF) {
+            }
+        }
+        len = (int)strlen(baru.noTelp);
+        while (len > 0 && (baru.noTelp[len - 1] == '\n' || baru.noTelp[len - 1] == '\r')) {
+            baru.noTelp[len - 1] = '\0';
+            len--;
+        }
+        valid = 1;
+        adaDigit = 0;
+        for (i = 0; baru.noTelp[i] != '\0'; i++) {
+            char c = baru.noTelp[i];
+            if (c >= '0' && c <= '9') {
+                adaDigit = 1;
+            } else if (c != '+' && c != '-' && c != ' ') {
+                valid = 0;
+                break;
+            }
+        }
+        if (!valid || !adaDigit) {
+            printf("Error: Nomor telepon wajib berisi angka (boleh +, -, spasi) dan tidak boleh kosong.\n");
+        }
+    } while (!valid || !adaDigit);
+
+    printf("\nDaftar Layanan:\n");
+    printf("  1. Cuci Kering   (Rp 5000/kg)\n");
+    printf("  2. Cuci Setrika  (Rp 7000/kg)\n");
+    printf("  3. Express       (Rp 10000/kg)\n");
+    do {
+        printf("Pilih Layanan [1-3]  : ");
+        statusScan = scanf("%d", &kodeLayanan);
+        if (statusScan == EOF) {
+            return;
+        }
+        if (statusScan != 1) {
+            kodeLayanan = 0;
+        }
+        while ((ch = getchar()) != '\n' && ch != EOF) {
+        }
+        if (kodeLayanan < 1 || kodeLayanan > 3) {
+            printf("Error: Jenis layanan hanya boleh 1, 2, atau 3!\n");
+        }
+    } while (kodeLayanan < 1 || kodeLayanan > 3);
+
+    if (kodeLayanan == 1) {
+        strcpy(baru.jenisLayanan, "Cuci Kering");
+    } else if (kodeLayanan == 2) {
+        strcpy(baru.jenisLayanan, "Cuci Setrika");
+    } else {
+        strcpy(baru.jenisLayanan, "Express");
+    }
+
+    do {
+        printf("Berat Cucian (kg)    : ");
+        statusScan = scanf("%f", &baru.berat);
+        if (statusScan == EOF) {
+            return;
+        }
+        if (statusScan != 1) {
+            baru.berat = 0.0f;
+        }
+        while ((ch = getchar()) != '\n' && ch != EOF) {
+        }
+        if (baru.berat <= 0.0f) {
+            printf("Error: Berat cucian harus lebih besar dari 0!\n");
+        }
+    } while (baru.berat <= 0.0f);
+
+    butuhDeterjen = hitungKebutuhanDeterjen(baru.berat);
+    suksesPotong = kurangiStokDeterjen(stokDeterjen, butuhDeterjen);
+    if (!suksesPotong) {
+        printf("\nError: Stok deterjen tidak mencukupi!\n");
+        printf("Kebutuhan : %.2f gram | Sisa stok : %.2f gram\n",
+               butuhDeterjen, *stokDeterjen);
+        printf("Silakan tambah stok melalui menu Manajemen Deterjen terlebih dahulu.\n");
+        return;
+    }
+
+    generateID(*n, baru.id);
+    tarif = ambilTarif(kodeLayanan);
+    baru.totalBiaya = hitungBiayaAkhir(baru.berat, tarif);
+    strcpy(baru.status, STATUS_BELUM);
+
+    data[*n] = baru;
+    (*n)++;
+    simpanDataKeFile(data, *n, &suksesSimpanData);
+    simpanStokDeterjen(*stokDeterjen, &suksesSimpanStok);
+
+    printf("\n-------------------------------------------------------------\n");
+    if (suksesSimpanData && suksesSimpanStok) {
+        printf("Transaksi berhasil disimpan!\n");
+    } else {
+        printf("Peringatan: Transaksi tercatat di memori, namun gagal menyimpan file.\n");
+    }
+    printf("ID Transaksi      : %s\n", baru.id);
+    printf("Nama              : %s\n", baru.nama);
+    printf("No. Telepon       : %s\n", baru.noTelp);
+    printf("Layanan           : %s (Rp %d/kg)\n", baru.jenisLayanan, tarif);
+    printf("Berat Cucian      : %.2f kg\n", baru.berat);
+    if (baru.berat > BATAS_BERAT_DISKON) {
+        printf("Keterangan        : Diskon %d%% diterapkan (berat > 5 kg)\n", PERSEN_DISKON);
+    }
+    printf("Total Biaya       : Rp %d\n", baru.totalBiaya);
+    printf("Status            : %s\n", baru.status);
+    printf("Deterjen Terpakai : %.2f gram (Sisa stok: %.2f gram)\n",
+           butuhDeterjen, *stokDeterjen);
+    printf("-------------------------------------------------------------\n");
 }
 
 float hitungTotalBerat(Transaksi data[], int n) {
