@@ -530,7 +530,7 @@ void kelolaCeklisSelesai(Transaksi data[], int *n) {
         }
     } while (!selesai);
 }
-//Pic 2
+//Pic 2 (muhamad Azka Fathul Azis)
 float hitungTotalBerat(Transaksi data[], int n) {
     int i;
     float total = 0.0f;
@@ -650,7 +650,6 @@ int bacaPilihanMenuDeterjen(void) {
     return pilih;
 }
 
-// 4. Tugas tunggal: membaca input jumlah tambah stok (float)
 float bacaJumlahTambahStok(void) {
     float tambah = 0.0f;
     printf("Masukkan jumlah tambah stok (gram): ");
