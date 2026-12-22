@@ -31,6 +31,12 @@ void generateID(int n, char idBaru[]);
 int ambilTarif(int kodeLayanan);
 int hitungBiayaAkhir(float berat, int tarif);
 void inputTransaksi(Transaksi data[], int *n, float *stokDeterjen);
+void normalisasiInputID(char input[], char idHasil[]);
+int cariIndeksByID(Transaksi data[], int n, char idTarget[]);
+void tandaiCucianSelesai(Transaksi *t);
+void cetakTransaksiByStatus(Transaksi data[], int n, char statusTarget[]);
+void kelolaCeklisSelesai(Transaksi data[], int *n);
+void tampilkanHeaderTabel(char judul[]);
 
 // Modul perhitungan & rekapitulasi
 float hitungTotalBerat(Transaksi data[], int n);
@@ -347,6 +353,179 @@ void inputTransaksi(Transaksi data[], int *n, float *stokDeterjen) {
     printf("Deterjen Terpakai : %.2f gram (Sisa stok: %.2f gram)\n",
            butuhDeterjen, *stokDeterjen);
     printf("-------------------------------------------------------------\n");
+}
+
+void normalisasiInputID(char input[], char idHasil[]) {
+    int start = 0;
+    int end = (int)strlen(input) - 1;
+    int i;
+    int nomor = 0;
+
+    idHasil[0] = '\0';
+    while (start <= end && (input[start] == ' ' || input[start] == '\t' ||
+                            input[start] == '\r' || input[start] == '\n')) {
+        start++;
+    }
+    while (end >= start && (input[end] == ' ' || input[end] == '\t' ||
+                            input[end] == '\r' || input[end] == '\n')) {
+        end--;
+    }
+
+    if (start > end) {
+        return;
+    }
+
+    if (input[start] == 'L' || input[start] == 'l') {
+        start++;
+    }
+
+    if (start > end) {
+        return;
+    }
+
+    for (i = start; i <= end; i++) {
+        if (input[i] < '0' || input[i] > '9') {
+            return;
+        }
+        nomor = nomor * 10 + (input[i] - '0');
+        if (nomor > 999) {
+            return;
+        }
+    }
+
+    if (nomor > 0 && nomor <= 999) {
+        sprintf(idHasil, "L%03d", nomor);
+    }
+}
+
+int cariIndeksByID(Transaksi data[], int n, char idTarget[]) {
+    int i;
+
+    for (i = 0; i < n; i++) {
+        if (strcmp(data[i].id, idTarget) == 0) {
+            return i;
+        }
+    }
+
+    return -1;
+}
+
+void tandaiCucianSelesai(Transaksi *t) {
+    strcpy((*t).status, STATUS_SELESAI);
+}
+
+void cetakTransaksiByStatus(Transaksi data[], int n, char statusTarget[]) {
+    int i;
+    int ditemukan = 0;
+    char judul[64];
+
+    sprintf(judul, "DAFTAR CUCIAN - STATUS: %s", statusTarget);
+    tampilkanHeaderTabel(judul);
+
+    for (i = 0; i < n; i++) {
+        if (strcmp(data[i].status, statusTarget) == 0) {
+            printf("%-5s | %-18s | %-13s | %-12s | %6.2f kg | Rp %-7d | %-12s\n",
+                   data[i].id,
+                   data[i].nama,
+                   data[i].noTelp,
+                   data[i].jenisLayanan,
+                   data[i].berat,
+                   data[i].totalBiaya,
+                   data[i].status);
+            ditemukan++;
+        }
+    }
+
+    if (ditemukan == 0) {
+        printf("Tidak ada cucian dengan status %s.\n", statusTarget);
+    }
+    printf("===============================================================================================\n");
+    printf("Total cucian (%s): %d\n", statusTarget, ditemukan);
+}
+
+void kelolaCeklisSelesai(Transaksi data[], int *n) {
+    char inputID[20];
+    char idTarget[10];
+    int i, start, end, idx, ch;
+    int jumlahBelum = 0;
+    int selesai = 0;
+    int suksesSimpan = 0;
+
+    printf("===============================================================================================\n");
+    printf("                                 CEKLIS CUCIAN SELESAI\n");
+    printf("===============================================================================================\n");
+
+    if (*n == 0) {
+        printf("Belum ada data transaksi laundry.\n");
+        return;
+    }
+
+    for (i = 0; i < *n; i++) {
+        if (strcmp(data[i].status, STATUS_BELUM) == 0) {
+            jumlahBelum++;
+        }
+    }
+
+    if (jumlahBelum == 0) {
+        printf("Semua cucian sudah berstatus %s.\n", STATUS_SELESAI);
+        return;
+    }
+
+    cetakTransaksiByStatus(data, *n, STATUS_BELUM);
+
+    do {
+        printf("\nMasukkan nomor/ID cucian yang sudah selesai (contoh: 5 atau L005, ketik 0 untuk batal): ");
+        if (fgets(inputID, sizeof(inputID), stdin) == NULL) {
+            return;
+        }
+        if (strchr(inputID, '\n') == NULL) {
+            while ((ch = getchar()) != '\n' && ch != EOF) {
+            }
+        }
+
+        start = 0;
+        end = (int)strlen(inputID) - 1;
+        while (start <= end && (inputID[start] == ' ' || inputID[start] == '\t' ||
+                                inputID[start] == '\r' || inputID[start] == '\n')) {
+            start++;
+        }
+        while (end >= start && (inputID[end] == ' ' || inputID[end] == '\t' ||
+                                inputID[end] == '\r' || inputID[end] == '\n')) {
+            end--;
+        }
+
+        if (start == end && inputID[start] == '0') {
+            printf("Aksi dibatalkan. Kembali ke Menu Utama.\n");
+            selesai = 1;
+        } else {
+            normalisasiInputID(inputID, idTarget);
+            if (idTarget[0] == '\0') {
+                printf("Error: Format ID tidak valid! Masukkan angka (misal 5) atau kode ID (misal L005).\n");
+            } else {
+                idx = cariIndeksByID(data, *n, idTarget);
+                if (idx == -1) {
+                    printf("Error: Transaksi dengan ID %s tidak ditemukan!\n", idTarget);
+                } else if (strcmp(data[idx].status, STATUS_SELESAI) == 0) {
+                    printf("Info: Transaksi %s (%s) sudah berstatus %s.\n",
+                           data[idx].id, data[idx].nama, STATUS_SELESAI);
+                } else {
+                    tandaiCucianSelesai(&data[idx]);
+                    simpanDataKeFile(data, *n, &suksesSimpan);
+                    printf("\n-------------------------------------------------------------\n");
+                    if (suksesSimpan) {
+                        printf("Berhasil! Cucian %s (%s) telah ditandai %s.\n",
+                               data[idx].id, data[idx].nama, data[idx].status);
+                        printf("Status diperbarui dan berpindah ke Daftar Cucian Selesai.\n");
+                    } else {
+                        printf("Peringatan: Status berubah di memori, namun gagal menyimpan file %s!\n",
+                               NAMA_FILE);
+                    }
+                    printf("-------------------------------------------------------------\n");
+                    selesai = 1;
+                }
+            }
+        }
+    } while (!selesai);
 }
 
 float hitungTotalBerat(Transaksi data[], int n) {
