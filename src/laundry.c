@@ -1053,6 +1053,13 @@ void kelolaCeklisSelesai(Transaksi data[], int *n) {
     } while (!selesai);
 }
 //Pic 2 (muhamad Azka Fathul Azis)
+/*
+ * MODUL     : hitungTotalBerat()
+ * PIC       : Muhammad Azka Fathul Azis (261524018)
+ * DESKRIPSI : Menjumlahkan berat cucian dari seluruh transaksi.
+ * INPUT     : data[] (array Transaksi), n (integer, jumlah transaksi).
+ * OUTPUT    : total berat seluruh cucian dalam kg (float; 0.0 jika n = 0).
+ */
 float hitungTotalBerat(Transaksi data[], int n) {
     int i;
     float total = 0.0f;
@@ -1062,6 +1069,13 @@ float hitungTotalBerat(Transaksi data[], int n) {
     return total;
 }
 
+/*
+ * MODUL     : hitungTransaksiDiskon()
+ * PIC       : Muhammad Azka Fathul Azis (261524018)
+ * DESKRIPSI : Menghitung jumlah transaksi dengan berat di atas batas diskon (> 5.0 kg).
+ * INPUT     : data[] (array Transaksi), n (integer, jumlah transaksi).
+ * OUTPUT    : jumlah transaksi yang mendapat diskon (integer; 0 jika n = 0).
+ */
 int hitungTransaksiDiskon(Transaksi data[], int n) {
     int i;
     int jumlahDiskon = 0;
@@ -1073,6 +1087,13 @@ int hitungTransaksiDiskon(Transaksi data[], int n) {
     return jumlahDiskon;
 }
 
+/*
+ * MODUL     : hitungTotalPendapatan()
+ * PIC       : Muhammad Azka Fathul Azis (261524018)
+ * DESKRIPSI : Menjumlahkan total biaya dari seluruh transaksi yang tersimpan.
+ * INPUT     : data[] (array Transaksi), n (integer, jumlah transaksi).
+ * OUTPUT    : total pendapatan seluruh transaksi dalam rupiah (integer; 0 jika n = 0).
+ */
 int hitungTotalPendapatan(Transaksi data[], int n) {
     int i;
     int totalPendapatan = 0;
@@ -1082,6 +1103,13 @@ int hitungTotalPendapatan(Transaksi data[], int n) {
     return totalPendapatan;
 }
 
+/*
+ * MODUL     : cetakRekapitulasi()
+ * PIC       : Muhammad Azka Fathul Azis (261524018)
+ * DESKRIPSI : Menampilkan ringkasan transaksi (jumlah, total berat, transaksi diskon, pendapatan).
+ * I.S.      : data[] berisi n transaksi yang siap direkap.
+ * F.S.      : Ringkasan 4 metrik rekapitulasi tercetak ke layar tanpa mengubah data.
+ */
 void cetakRekapitulasi(Transaksi data[], int n) {
     float totalBerat = hitungTotalBerat(data, n);
     int jmlDiskon = hitungTransaksiDiskon(data, n);
@@ -1097,6 +1125,14 @@ void cetakRekapitulasi(Transaksi data[], int n) {
     printf("=================================\n");
 }
 
+/*
+ * MODUL     : muatStokDeterjen()
+ * PIC       : Muhammad Azka Fathul Azis (261524018)
+ * DESKRIPSI : Membaca sisa stok deterjen dari file stok_deterjen.txt saat program dimulai.
+ * I.S.      : Nilai *stok belum dimuat dari file.
+ * F.S.      : *stok berisi nilai valid dari file; jika file belum ada atau isinya tidak valid,
+ *             *stok diset 0.00 dan file dibuat jika belum ada.
+ */
 void muatStokDeterjen(float *stok) {
     FILE *fp = fopen(NAMA_FILE_DETERJEN, "r");
     if (fp == NULL) {
@@ -1114,6 +1150,14 @@ void muatStokDeterjen(float *stok) {
     fclose(fp);
 }
 
+/*
+ * MODUL     : simpanStokDeterjen()
+ * PIC       : Muhammad Azka Fathul Azis (261524018)
+ * DESKRIPSI : Menyimpan sisa stok deterjen saat ini ke file stok_deterjen.txt.
+ * I.S.      : Nilai stok sudah diketahui; status *berhasil belum ditentukan.
+ * F.S.      : Jika file berhasil dibuka, stok tertulis ke file dan *berhasil = 1;
+ *             jika gagal membuka file, *berhasil = 0.
+ */
 void simpanStokDeterjen(float stok, int *berhasil) {
     FILE *fp = fopen(NAMA_FILE_DETERJEN, "w");
     if (fp == NULL) {
@@ -1125,10 +1169,25 @@ void simpanStokDeterjen(float stok, int *berhasil) {
     *berhasil = 1;
 }
 
+/*
+ * MODUL     : hitungKebutuhanDeterjen()
+ * PIC       : Muhammad Azka Fathul Azis (261524018)
+ * DESKRIPSI : Menghitung kebutuhan deterjen berdasarkan berat cucian (20.0 gram/kg).
+ * INPUT     : berat (float, berat cucian dalam kg).
+ * OUTPUT    : jumlah kebutuhan deterjen dalam gram (float).
+ */
 float hitungKebutuhanDeterjen(float berat) {
     return berat * TAKARAN_DETERJEN_PER_KG;
 }
 
+/*
+ * MODUL     : tambahStokDeterjen()
+ * PIC       : Muhammad Azka Fathul Azis (261524018)
+ * DESKRIPSI : Menambahkan stok deterjen jika jumlah yang dimasukkan lebih dari 0.
+ * INPUT     : stok (pointer float, stok saat ini), jumlah (float, jumlah tambahan).
+ * OUTPUT    : 1 jika valid dan *stok bertambah sebesar jumlah;
+ *             0 jika jumlah <= 0 dan *stok tidak berubah.
+ */
 int tambahStokDeterjen(float *stok, float jumlah) {
     if (jumlah <= 0.0f) {
         return 0;
@@ -1137,6 +1196,14 @@ int tambahStokDeterjen(float *stok, float jumlah) {
     return 1;
 }
 
+/*
+ * MODUL     : kurangiStokDeterjen()
+ * PIC       : Muhammad Azka Fathul Azis (261524018)
+ * DESKRIPSI : Mengurangi stok deterjen jika stok mencukupi untuk kebutuhan cucian.
+ * INPUT     : stok (pointer float, stok saat ini), kebutuhan (float, gram yang dibutuhkan).
+ * OUTPUT    : 1 jika *stok >= kebutuhan dan *stok berkurang sebesar kebutuhan;
+ *             0 jika *stok < kebutuhan dan *stok tidak berubah.
+ */
 int kurangiStokDeterjen(float *stok, float kebutuhan) {
     if (*stok < kebutuhan) {
         return 0;
@@ -1145,11 +1212,25 @@ int kurangiStokDeterjen(float *stok, float kebutuhan) {
     return 1;
 }
 
+/*
+ * MODUL     : bersihkanBufferInput()
+ * PIC       : Muhammad Azka Fathul Azis (261524018)
+ * DESKRIPSI : Membersihkan sisa karakter di buffer stdin sampai newline atau EOF.
+ * I.S.      : Mungkin terdapat sisa karakter di stdin setelah pembacaan scanf.
+ * F.S.      : Buffer stdin bersih sehingga pembacaan input berikutnya tidak terganggu.
+ */
 void bersihkanBufferInput(void) {
     int ch;
     while ((ch = getchar()) != '\n' && ch != EOF);
 }
 
+/*
+ * MODUL     : tampilkanMenuDeterjen()
+ * PIC       : Muhammad Azka Fathul Azis (261524018)
+ * DESKRIPSI : Menampilkan sisa stok deterjen saat ini, takaran pemakaian, dan opsi submenu.
+ * I.S.      : Menu manajemen deterjen belum tampil di layar.
+ * F.S.      : Sisa stok, takaran pemakaian, dan 2 opsi submenu tercetak ke layar.
+ */
 void tampilkanMenuDeterjen(float stok) {
     printf("=================================\n");
     printf("       MANAJEMEN DETERJEN\n");
@@ -1162,6 +1243,13 @@ void tampilkanMenuDeterjen(float stok) {
     printf("---------------------------------\n");
 }
 
+/*
+ * MODUL     : bacaPilihanMenuDeterjen()
+ * PIC       : Muhammad Azka Fathul Azis (261524018)
+ * DESKRIPSI : Membaca pilihan submenu manajemen deterjen dari pengguna dan membersihkan buffer.
+ * INPUT     : input angka dari stdin.
+ * OUTPUT    : nilai pilihan pengguna (integer), atau 0 jika input bukan angka.
+ */
 int bacaPilihanMenuDeterjen(void) {
     int pilih = 0;
     printf("Pilih menu [1-2]: ");
@@ -1172,6 +1260,13 @@ int bacaPilihanMenuDeterjen(void) {
     return pilih;
 }
 
+/*
+ * MODUL     : bacaJumlahTambahStok()
+ * PIC       : Muhammad Azka Fathul Azis (261524018)
+ * DESKRIPSI : Membaca jumlah gram deterjen yang ingin ditambahkan dari pengguna.
+ * INPUT     : input angka desimal dari stdin.
+ * OUTPUT    : nilai jumlah tambahan dalam gram (float), atau 0.0 jika input bukan angka.
+ */
 float bacaJumlahTambahStok(void) {
     float tambah = 0.0f;
     printf("Masukkan jumlah tambah stok (gram): ");
@@ -1182,6 +1277,14 @@ float bacaJumlahTambahStok(void) {
     return tambah;
 }
 
+/*
+ * MODUL     : prosesTambahStok()
+ * PIC       : Muhammad Azka Fathul Azis (261524018)
+ * DESKRIPSI : Menjalankan alur validasi, penambahan stok, penyimpanan file, dan pesan status.
+ * I.S.      : *stok berisi nilai stok deterjen saat ini.
+ * F.S.      : Jika input > 0, *stok bertambah dan disimpan ke stok_deterjen.txt disertai pesan berhasil;
+ *             jika tidak valid, *stok tidak berubah dan pesan error tampil.
+ */
 void prosesTambahStok(float *stok) {
     float tambah = bacaJumlahTambahStok();
     int sukses = 0;
@@ -1199,6 +1302,14 @@ void prosesTambahStok(float *stok) {
     }
 }
 
+/*
+ * MODUL     : kelolaDeterjen()
+ * PIC       : Muhammad Azka Fathul Azis (261524018)
+ * DESKRIPSI : Menampilkan submenu manajemen deterjen dan memproses tambah stok jika user memilih 1.
+ * I.S.      : *stok berisi nilai stok deterjen saat ini.
+ * F.S.      : Jika user memilih 1, proses tambah stok dijalankan dan perubahan tersimpan di *stok
+ *             serta file sebelum kembali ke Menu Utama.
+ */
 void kelolaDeterjen(float *stok) {
     int pilih;
     tampilkanMenuDeterjen(*stok);
