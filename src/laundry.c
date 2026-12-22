@@ -549,236 +549,160 @@ do {
 
 }
 //Pic 2
+
 float hitungTotalBerat(Transaksi data[], int n) {
-int i;
-float total = 0.0f;
-for (i = 0; i < n; i++) {
-total += data[i].berat;
-}
-return total;
+    int i;
+    float total = 0.0f;
+    for (i = 0; i < n; i++) {
+        total += data[i].berat;
+    }
+    return total;
 }
 
 int hitungTransaksiDiskon(Transaksi data[], int n) {
-int i;
-int jumlahDiskon = 0;
-for (i = 0; i < n; i++) {
-if (data[i].berat > BATAS_BERAT_DISKON) {
-jumlahDiskon++;
-}
-}
-return jumlahDiskon;
+    int i;
+    int jumlahDiskon = 0;
+    for (i = 0; i < n; i++) {
+        if (data[i].berat > BATAS_BERAT_DISKON) {
+            jumlahDiskon++;
+        }
+    }
+    return jumlahDiskon;
 }
 
 int hitungTotalPendapatan(Transaksi data[], int n) {
-int i;
-int totalPendapatan = 0;
-for (i = 0; i < n; i++) {
-totalPendapatan += data[i].totalBiaya;
+    int i;
+    int totalPendapatan = 0;
+    for (i = 0; i < n; i++) {
+        totalPendapatan += data[i].totalBiaya;
+    }
+    return totalPendapatan;
 }
-return totalPendapatan;
-}
 
-void cetakRekapitulasi(Transaksi data[], int n, float stokDeterjen) {
-float totalBerat = hitungTotalBerat(data, n);
-int jmlDiskon = hitungTransaksiDiskon(data, n);
-int totalPendapatan = hitungTotalPendapatan(data, n);
+void cetakRekapitulasi(Transaksi data[], int n) {
+    float totalBerat = hitungTotalBerat(data, n);
+    int jmlDiskon = hitungTransaksiDiskon(data, n);
+    int totalPendapatan = hitungTotalPendapatan(data, n);
 
-printf("\n=================================\n");
-printf("   REKAPITULASI TRANSAKSI LAUNDRY\n");
-printf("=================================\n");
-printf("Jumlah Transaksi          : %d\n", n);
-printf("Total Berat Cucian        : %.2f kg\n", totalBerat);
-printf("Transaksi Mendapat Diskon : %d\n", jmlDiskon);
-printf("Total Pendapatan          : Rp %d\n", totalPendapatan);
-printf("Sisa Stok Deterjen        : %.2f gram\n", stokDeterjen);
-printf("=================================\n");
-
-
+    printf("\n=============================================================\n");
+    printf("              REKAPITULASI TRANSAKSI LAUNDRY\n");
+    printf("=============================================================\n");
+    printf("Jumlah Transaksi          : %d\n", n);
+    printf("Total Berat Cucian        : %.2f kg\n", totalBerat);
+    printf("Transaksi Mendapat Diskon : %d\n", jmlDiskon);
+    printf("Total Pendapatan          : Rp %d\n", totalPendapatan);
+    printf("=============================================================\n");
 }
 
 void muatStokDeterjen(float *stok) {
-FILE *fp = fopen(NAMA_FILE_DETERJEN, "r");
-if (fp == NULL) {
-*stok = 0.0f;
-fp = fopen(NAMA_FILE_DETERJEN, "w");
-if (fp != NULL) {
-fprintf(fp, "%.2f\n", *stok);
-fclose(fp);
-}
-return;
-}
-if (fscanf(fp, "%f", stok) != 1 || *stok < 0.0f) {
-*stok = 0.0f;
-}
-fclose(fp);
+    FILE *fp = fopen(NAMA_FILE_DETERJEN, "r");
+    if (fp == NULL) {
+        *stok = 0.0f;
+        fp = fopen(NAMA_FILE_DETERJEN, "w");
+        if (fp != NULL) {
+            fprintf(fp, "%.2f\n", *stok);
+            fclose(fp);
+        }
+        return;
+    }
+    if (fscanf(fp, "%f", stok) != 1 || *stok < 0.0f) {
+        *stok = 0.0f;
+    }
+    fclose(fp);
 }
 
 void simpanStokDeterjen(float stok, int *berhasil) {
-FILE *fp = fopen(NAMA_FILE_DETERJEN, "w");
-if (fp == NULL) {
-*berhasil = 0;
-return;
-}
-fprintf(fp, "%.2f\n", stok);
-fclose(fp);
-*berhasil = 1;
+    FILE *fp = fopen(NAMA_FILE_DETERJEN, "w");
+    if (fp == NULL) {
+        *berhasil = 0;
+        return;
+    }
+    fprintf(fp, "%.2f\n", stok);
+    fclose(fp);
+    *berhasil = 1;
 }
 
 float hitungKebutuhanDeterjen(float berat) {
-return berat * TAKARAN_DETERJEN_PER_KG;
+    return berat * TAKARAN_DETERJEN_PER_KG;
 }
 
 int tambahStokDeterjen(float *stok, float jumlah) {
-if (jumlah <= 0.0f) {
-return 0;
-}
-*stok += jumlah;
-return 1;
+    if (jumlah <= 0.0f) {
+        return 0;
+    }
+    *stok += jumlah;
+    return 1;
 }
 
 int kurangiStokDeterjen(float *stok, float kebutuhan) {
-if (*stok < kebutuhan) {
-return 0;
-}
-*stok -= kebutuhan;
-return 1;
+    if (*stok < kebutuhan) {
+        return 0;
+    }
+    *stok -= kebutuhan;
+    return 1;
 }
 
 void bersihkanBufferInput(void) {
-int ch;
-while ((ch = getchar()) != '\n' && ch != EOF);
+    int ch;
+    while ((ch = getchar()) != '\n' && ch != EOF);
 }
 
 void tampilkanMenuDeterjen(float stok) {
-printf("=\n");
-printf("       MANAJEMEN DETERJEN\n");
-printf("=\n");
-printf("Sisa Stok Saat Ini : %.2f gram\n", stok);
-printf("Takaran Pemakaian  : %.2f gram/kg\n", TAKARAN_DETERJEN_PER_KG);
-printf("---------------------------------\n");
-printf("1. Tambah Stok Deterjen\n");
-printf("2. Kembali ke Menu Utama\n");
-printf("---------------------------------\n");
+    printf("=============================================================\n");
+    printf("                   MANAJEMEN DETERJEN\n");
+    printf("=============================================================\n");
+    printf("Sisa Stok Saat Ini : %.2f gram\n", stok);
+    printf("Takaran Pemakaian  : %.2f gram/kg\n", TAKARAN_DETERJEN_PER_KG);
+    printf("-------------------------------------------------------------\n");
+    printf("1. Tambah Stok Deterjen\n");
+    printf("2. Kembali ke Menu Utama\n");
+    printf("-------------------------------------------------------------\n");
 }
 
 int bacaPilihanMenuDeterjen(void) {
-int pilih = 0;
-printf("Pilih menu [1-2]: ");
-if (scanf("%d", &pilih) != 1) {
-pilih = 0;
-}
-bersihkanBufferInput();
-return pilih;
+    int pilih = 0;
+    printf("Pilih menu [1-2]: ");
+    if (scanf("%d", &pilih) != 1) {
+        pilih = 0;
+    }
+    bersihkanBufferInput();
+    return pilih;
 }
 
-// 4. Tugas tunggal: membaca input jumlah tambah stok (float)
 float bacaJumlahTambahStok(void) {
-float tambah = 0.0f;
-printf("Masukkan jumlah tambah stok (gram): ");
-if (scanf("%f", &tambah) != 1) {
-tambah = 0.0f;
-}
-bersihkanBufferInput();
-return tambah;
-}
-
-void prosesTambahStok(float *stok) {
-float tambah = bacaJumlahTambahStok();
-int sukses = 0;
-
-if (!tambahStokDeterjen(stok, tambah)) {
-    printf("Error: Jumlah tambah stok harus lebih besar dari 0!\n");
-    return;
-}
-
-simpanStokDeterjen(*stok, &sukses);
-if (sukses) {
-    printf("Stok berhasil ditambah! Sisa stok: %.2f gram\n", *stok);
-} else {
-    printf("Error: Gagal menyimpan file!\n");
-}
-
-
-}
-
-void kelolaDeterjen(float *stok) {
-int pilih;
-tampilkanMenuDeterjen(*stok);
-pilih = bacaPilihanMenuDeterjen();
-
-if (pilih == 1) {
-    prosesTambahStok(stok);
-}
-
-
-}
-void simpanStokDeterjen(float stok, int *berhasil) {
-FILE *fp = fopen(NAMA_FILE_DETERJEN, "w");
-if (fp == NULL) {
-*berhasil = 0;
-return;
-}
-fprintf(fp, "%.2f\n", stok);
-fclose(fp);
-*berhasil = 1;
-}
-
-float hitungKebutuhanDeterjen(float berat) {
-return berat * TAKARAN_DETERJEN_PER_KG;
-}
-
-int tambahStokDeterjen(float *stok, float jumlah) {
-if (jumlah <= 0.0f) {
-return 0;
-}
-*stok += jumlah;
-return 1;
-}
-
-int kurangiStokDeterjen(float *stok, float kebutuhan) {
-if (*stok < kebutuhan) {
-return 0;
-}
-*stok -= kebutuhan;
-return 1;
-}
-
-void kelolaDeterjen(float *stok) {
-int pilih = 0;
-int sukses = 0;
-float tambah = 0.0f;
-int ch;
-
-printf("\n=== MANAJEMEN DETERJEN ===\n");
-printf("Sisa stok  : %.2f gram\n", *stok);
-printf("Takaran/kg : %.2f gram\n", TAKARAN_DETERJEN_PER_KG);
-printf("1. Tambah Stok | 2. Kembali\n");
-printf("Pilih [1-2]: ");
-if (scanf("%d", &pilih) != 1) {
-    pilih = 0;
-}
-while ((ch = getchar()) != '\n' && ch != EOF);
-
-if (pilih == 1) {
+    float tambah = 0.0f;
     printf("Masukkan jumlah tambah stok (gram): ");
     if (scanf("%f", &tambah) != 1) {
         tambah = 0.0f;
     }
-    while ((ch = getchar()) != '\n' && ch != EOF);
+    bersihkanBufferInput();
+    return tambah;
+}
 
-    if (tambahStokDeterjen(stok, tambah)) {
-        simpanStokDeterjen(*stok, &sukses);
-        if (sukses) {
-            printf("Stok berhasil ditambah! Sisa stok: %.2f gram\n", *stok);
-        } else {
-            printf("Error: Gagal menyimpan file!\n");
-        }
+void prosesTambahStok(float *stok) {
+    float tambah = bacaJumlahTambahStok();
+    int sukses = 0;
+
+    if (!tambahStokDeterjen(stok, tambah)) {
+        printf("Error: Jumlah tambah stok harus lebih besar dari 0!\n");
+        return;
+    }
+
+    simpanStokDeterjen(*stok, &sukses);
+    if (sukses) {
+        printf("Stok berhasil ditambah! Sisa stok saat ini: %.2f gram\n", *stok);
     } else {
-        printf("Error: Jumlah harus lebih besar dari 0!\n");
+        printf("Error: Gagal menyimpan file!\n");
     }
 }
 
-
+void kelolaDeterjen(float *stok) {
+    int pilih;
+    tampilkanMenuDeterjen(*stok);
+    pilih = bacaPilihanMenuDeterjen();
+    if (pilih == 1) {
+        prosesTambahStok(stok);
+    }
 }
 
 /* ============================================================================
