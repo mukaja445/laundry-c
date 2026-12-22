@@ -3,7 +3,7 @@
 #include <stdlib.h>
 
 #define BATAS_BERAT_DISKON 5.0f
-#define TAKARAN_DETERJEN_PER_KG 10.0f
+#define TAKARAN_DETERJEN_PER_KG 20.0f
 #define NAMA_FILE_DETERJEN "stok_deterjen.txt"
 #define MAX 100
 #define TARIF_CUCI_KERING 5000
