@@ -1280,19 +1280,23 @@ float bacaJumlahTambahStok(void) {
 /*
  * MODUL     : prosesTambahStok()
  * PIC       : Muhammad Azka Fathul Azis (261524018)
- * DESKRIPSI : Menjalankan alur validasi, penambahan stok, penyimpanan file, dan pesan status.
+ * DESKRIPSI : Meminta input tambah stok berulang sampai valid (> 0), lalu menyimpan ke file.
  * I.S.      : *stok berisi nilai stok deterjen saat ini.
- * F.S.      : Jika input > 0, *stok bertambah dan disimpan ke stok_deterjen.txt disertai pesan berhasil;
- *             jika tidak valid, *stok tidak berubah dan pesan error tampil.
+ * F.S.      : Input diulang sampai > 0; setelah valid, *stok bertambah dan disimpan ke
+ *             stok_deterjen.txt disertai pesan status berhasil/gagal.
  */
 void prosesTambahStok(float *stok) {
-    float tambah = bacaJumlahTambahStok();
+    float tambah;
+    int valid = 0;
     int sukses = 0;
 
-    if (!tambahStokDeterjen(stok, tambah)) {
-        printf("Error: Jumlah tambah stok harus lebih besar dari 0!\n");
-        return;
-    }
+    do {
+        tambah = bacaJumlahTambahStok();
+        valid = tambahStokDeterjen(stok, tambah);
+        if (!valid) {
+            printf("Error: Jumlah tambah stok harus lebih besar dari 0! Coba lagi.\n");
+        }
+    } while (!valid);
 
     simpanStokDeterjen(*stok, &sukses);
     if (sukses) {
@@ -1305,19 +1309,25 @@ void prosesTambahStok(float *stok) {
 /*
  * MODUL     : kelolaDeterjen()
  * PIC       : Muhammad Azka Fathul Azis (261524018)
- * DESKRIPSI : Menampilkan submenu manajemen deterjen dan memproses tambah stok jika user memilih 1.
+ * DESKRIPSI : Mengatur perulangan submenu manajemen deterjen sampai user memilih 2 (Kembali).
  * I.S.      : *stok berisi nilai stok deterjen saat ini.
- * F.S.      : Jika user memilih 1, proses tambah stok dijalankan dan perubahan tersimpan di *stok
- *             serta file sebelum kembali ke Menu Utama.
+ * F.S.      : Pilihan tidak valid memicu pesan error dan mengulang menu; perubahan stok
+ *             tersimpan di *stok dan file sebelum kembali ke Menu Utama.
  */
 void kelolaDeterjen(float *stok) {
     int pilih;
-    tampilkanMenuDeterjen(*stok);
-    pilih = bacaPilihanMenuDeterjen();
 
-    if (pilih == 1) {
-        prosesTambahStok(stok);
-    }
+    do {
+        printf("\n");
+        tampilkanMenuDeterjen(*stok);
+        pilih = bacaPilihanMenuDeterjen();
+
+        if (pilih == 1) {
+            prosesTambahStok(stok);
+        } else if (pilih != 2) {
+            printf("Error: Pilihan tidak valid! Masukkan angka 1 atau 2.\n");
+        }
+    } while (pilih != 2);
 }
 
 /* ========================================================================
