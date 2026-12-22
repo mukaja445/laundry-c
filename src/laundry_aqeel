@@ -8,55 +8,26 @@ Deskripsi : Arsitektur Strictly Modular 3 Lapis:
 
         - Lapis 1 (Pure Core / Tanpa I/O & Tanpa Mutasi State)
 
-
           1. validasiStringDasar()  [Helper internal static]
-
-
           2. validasiNama()
-
-
           3. validasiNoTelp()
-
-
           4. validasiLayanan()
-
-
           5. validasiBerat()
-
-
           6. konversiNamaLayanan()
-
-
           7. generateIdTransaksi()
-
-
           8. buatRecordTransaksi()
-
 
         - Lapis 2 (Transaction Processing / Pure Business Logic)
 
-
           9. prosesTambahTransaksi() [Tidak memodifikasi array data[]]
-
 
         - Lapis 3 (Application & Thin I/O Shell)
 
-
          10. bersihkanBufferInput()  [Helper internal static]
-
-
          11. bacaStringAman()        [Helper internal static]
-
-
          12. bacaIntegerAman()       [Helper internal static]
-
-
          13. inputDataTransaksi()    [Helper internal static]
-
-
          14. tampilkanRingkasanTransaksi() [Helper internal static]
-
-
          15. tambahTransaksi()       [Koordinator utama]
 
 
